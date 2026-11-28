@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watchEffect } from 'vue'
 import ChartCard from '@/components/cards/ChartCard.vue'
-import ImageCard from '@/components/cards/ImageCard.vue'
+import MapaDesmatamento from '@/components/maps/MapaDesmatamento.vue'
 import InsightCard from '@/components/cards/InsightCard.vue'
 import KpiCard from '@/components/cards/KpiCard.vue'
 import HistoricoChart from '@/components/charts/HistoricoChart.vue'
@@ -79,7 +79,11 @@ onBeforeUnmount(() => exportacao.limpar())
     </ChartCard>
 
     <section class="visao-geral__detalhes">
-      <ImageCard src="/img/fronteira-expansao-para.jpg" legenda="Fronteira de Expansão - Pará" />
+      <MapaDesmatamento
+        :area-km2="serie[serie.length - 1]?.area_km2 ?? null"
+        :ano="anoFinal ?? null"
+        :carregando="carregando"
+      />
       <InsightCard
         titulo="Análise de Redução"
         :texto="dados?.insight ?? ''"
