@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watchEffect } from 'vue'
-import AreaFocoCard from '@/components/cards/AreaFocoCard.vue'
+import MapaDesmatamento from '@/components/maps/MapaDesmatamento.vue'
 import IndicadorCard from '@/components/cards/IndicadorCard.vue'
 import PainelExplicativo from '@/components/cards/PainelExplicativo.vue'
 import CorrelacaoChart from '@/components/charts/CorrelacaoChart.vue'
@@ -246,10 +246,11 @@ onBeforeUnmount(() => exportacao.limpar())
 
       <div class="correlacao__lateral">
         <PainelExplicativo titulo="Dinâmica Climática" :secoes="DINAMICA_CLIMATICA" />
-        <AreaFocoCard
-          titulo="Área Foco: Arco do Desmatamento"
-          src="/img/sentinel-arco-desmatamento.png"
-          legenda="Satélite Sentinel-2 (Composto)"
+        <MapaDesmatamento
+          compacto
+          :area-km2="serie[serie.length - 1]?.area_km2 ?? null"
+          :ano="anoFinal ?? null"
+          :carregando="carregando"
         />
       </div>
     </div>
