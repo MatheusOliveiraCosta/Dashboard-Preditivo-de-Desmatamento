@@ -1,11 +1,14 @@
 
+
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue'
-import { geoMercator, geoPath } from 'd3-geo'
-import type { FeatureCollection } from 'geojson'
 
 import { useFiltrosStore } from '@/stores/filtros'
 import { useLocalidades } from '@/composables/useLocalidades'
+import {
+  carregarMapaBrasil,
+  type EstadoSvg,
+} from '@/utils/mapaBrasil'
 
 const props = withDefaults(
   defineProps<{
@@ -25,21 +28,8 @@ const props = withDefaults(
 const filtros = useFiltrosStore()
 const { todas } = useLocalidades()
 
-const malha = shallowRef<FeatureCollection | null>(null)
+const estados = shallowRef<EstadoSvg[]>([])
 const erro = ref<string | null>(null)
-
-// Códigos oficiais do IBGE para cada estado.
-const siglas: Record<string, string> = {
-  '11': 'RO', '12': 'AC', '13': 'AM',
-  '14': 'RR', '15': 'PA', '16': 'AP',
-  '17': 'TO', '21': 'MA', '22': 'PI',
-  '23': 'CE', '24': 'RN', '25': 'PB',
-  '26': 'PE', '27': 'AL', '28': 'SE',
-  '29': 'BA', '31': 'MG', '32': 'ES',
-  '33': 'RJ', '35': 'SP', '41': 'PR',
-  '42': 'SC', '43': 'RS', '50': 'MS',
-  '51': 'MT', '52': 'GO', '53': 'DF',
-}
 
 const localidade = computed(() =>
   todas.value.find(
@@ -62,55 +52,13 @@ const formatador = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 })
 
-// Carrega o arquivo GeoJSON.
 onMounted(async () => {
   try {
-    const resposta = await fetch(
-      `${import.meta.env.BASE_URL}geo/br-estados.geojson`
-    )
-
-    if (!resposta.ok) {
-      throw new Error('Não foi possível carregar o mapa.')
-    }
-
-    const dados = await resposta.json() as FeatureCollection
-
-    if (
-      dados.type !== 'FeatureCollection' ||
-      dados.features.length !== 27 ||
-      dados.features.some(
-        f => !siglas[String(f.properties?.codarea ?? '')]
-      )
-    ) {
-      throw new Error('Arquivo geográfico inválido.')
-    }
-
-    malha.value = dados
+    estados.value = await carregarMapaBrasil()
   } catch (e) {
     erro.value =
       e instanceof Error ? e.message : 'Erro no mapa.'
   }
-})
-
-// Converte a malha geográfica para caminhos SVG.
-const estados = computed(() => {
-  if (!malha.value) return []
-
-  const projecao = geoMercator().fitExtent(
-    [[20, 20], [600, 400]],
-    malha.value
-  )
-
-  const caminho = geoPath(projecao)
-
-  return malha.value.features.map(feature => {
-    const codigo = String(feature.properties?.codarea ?? '')
-
-    return {
-      sigla: siglas[codigo],
-      caminho: caminho(feature) ?? '',
-    }
-  })
 })
 </script>
 
@@ -126,7 +74,9 @@ const estados = computed(() => {
 
     <p v-if="erro" role="alert">{{ erro }}</p>
 
-    <p v-else-if="!malha">Carregando mapa...</p>
+    <p v-else-if="estados.length === 0">
+        Carregando mapa...
+    </p>
 
     <svg
       v-else
