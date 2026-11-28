@@ -94,6 +94,71 @@ const tituloDeficit = computed(() =>
 )
 const supressaoEmAlta = computed(() => (indicadores.value?.taxa_supressao_pct ?? 0) > 0)
 
+
+const apenasUmAno = computed(() => serie.value.length === 1)
+
+const numeroAbsoluto = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+// Card de temperatura
+const tituloTemperatura = computed(() =>
+  apenasUmAno.value ? 'Temperatura Média' : 'Anomalia Térmica'
+)
+
+const valorTemperatura = computed(() => {
+  const ponto = serie.value[0]
+
+  if (apenasUmAno.value && ponto) {
+    return `${numeroAbsoluto.format(ponto.temperatura_media_c)}°C`
+  }
+
+  const anomalia = indicadores.value?.anomalia_termica_c
+
+  return anomalia == null
+    ? '—'
+    : `${graus.format(anomalia)}°C`
+})
+
+const descricaoTemperatura = computed(() =>
+  apenasUmAno.value
+    ? `Temperatura média registrada em ${anoFinal.value}.`
+    : `Desvio da temperatura de ${anoFinal.value ?? '—'} em relação à média do período.`
+)
+
+// Card de precipitação
+const tituloPrecipitacao = computed(() =>
+  apenasUmAno.value ? 'Precipitação' : tituloDeficit.value
+)
+
+const valorPrecipitacao = computed(() => {
+  const ponto = serie.value[0]
+
+  if (apenasUmAno.value && ponto) {
+    return `${numeroAbsoluto.format(ponto.precipitacao_mm)} mm`
+  }
+
+  const diferenca = indicadores.value?.deficit_hidrico_mm
+
+  return diferenca == null
+    ? '—'
+    : `${milimetros.format(diferenca)} mm`
+})
+
+const descricaoPrecipitacao = computed(() =>
+  apenasUmAno.value
+    ? `Precipitação registrada em ${anoFinal.value}.`
+    : `Diferença da precipitação de ${anoFinal.value ?? '—'} em relação à média do período.`
+)
+
+const descricaoSupressao = computed(() =>
+  serie.value.length < 2
+    ? 'São necessários pelo menos dois anos para calcular a variação anual.'
+    : 'Variação média anual do desmatamento no período.'
+)
+
+
 // O botão "Exportar Dados CSV" do cabeçalho baixa o que está na tela.
 watchEffect(() => {
   exportacao.registrar('correlacao-climatica', [
@@ -213,6 +278,11 @@ onBeforeUnmount(() => exportacao.limpar())
         </section>
 
         <section class="correlacao__indicadores" aria-label="Indicadores do período">
+          
+        <section
+          class="correlacao__indicadores"
+          aria-label="Indicadores do período"
+        >
           <IndicadorCard
             titulo="Supressão"
             icone="tree"
@@ -221,26 +291,34 @@ onBeforeUnmount(() => exportacao.limpar())
                 ? `${pct.format(indicadores.taxa_supressao_pct)}%`
                 : '—'
             "
-            descricao="Variação média anual do desmatamento no período."
+            :descricao="descricaoSupressao"
             :cor-valor="supressaoEmAlta ? '#93000a' : '#1e3b1a'"
-            :cor-brilho="supressaoEmAlta ? 'rgba(147, 0, 10, 0.2)' : 'rgba(30, 59, 26, 0.1)'"
+            :cor-brilho="
+              supressaoEmAlta
+                ? 'rgba(147, 0, 10, 0.2)'
+                : 'rgba(30, 59, 26, 0.1)'
+            "
           />
+
           <IndicadorCard
-            titulo="Anomalia Térmica"
+            :titulo="tituloTemperatura"
             icone="thermometer"
-            :valor="indicadores ? `${graus.format(indicadores.anomalia_termica_c)}°C` : '—'"
-            :descricao="`Desvio da temperatura média de ${anoFinal ?? '—'} em relação à média do período.`"
+            :valor="valorTemperatura"
+            :descricao="descricaoTemperatura"
             cor-valor="#b45309"
             cor-brilho="rgba(180, 83, 9, 0.1)"
           />
+
           <IndicadorCard
-            :titulo="tituloDeficit"
+            :titulo="tituloPrecipitacao"
             icone="cloud-rain"
-            :valor="indicadores ? `${milimetros.format(indicadores.deficit_hidrico_mm)}mm` : '—'"
-            :descricao="`Diferença da precipitação de ${anoFinal ?? '—'} em relação à média do período.`"
+            :valor="valorPrecipitacao"
+            :descricao="descricaoPrecipitacao"
             cor-valor="#1e3b1a"
             cor-brilho="rgba(30, 59, 26, 0.1)"
           />
+        </section>
+
         </section>
       </div>
 
