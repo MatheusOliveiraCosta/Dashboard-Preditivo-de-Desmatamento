@@ -5,7 +5,9 @@ o template pode ser reescrito em linguagem mais natural, mas a versão do LLM s�
 aceita se NÃO contiver nenhum número que não esteja no template: o LLM não calcula
 nem inventa dados.
 """
+import os
 import re
+import time
 
 SYSTEM_PROMPT = (
     "Você é o redator científico do EcoMonitor Brasil, um painel educacional sobre "
@@ -174,10 +176,21 @@ def gerar_texto(tela, metricas, reescritor=None):
     return base, False
 
 
-def criar_reescritor_gemini(api_key, modelo):
-    """Reescritor que chama o Gemini. Importa o SDK só se for usado."""
+def _eh_limite_taxa(erro) -> bool:
+    codigo = getattr(erro, "code", None) or getattr(erro, "status_code", None)
+    if codigo == 429:
+        return True
+    msg = str(erro).upper()
+    return "429" in msg or "RESOURCE_EXHAUSTED" in msg or "RATE LIMIT" in msg
+
+
+def criar_reescritor_gemini(api_key, modelo, intervalo_s=None, max_tentativas=3):
+    """Reescritor que chama o Gemini com controle de ritmo e retry para 429."""
     from google import genai
     from google.genai import types
+
+    if intervalo_s is None:
+        intervalo_s = float(os.getenv("GEMINI_INTERVALO_S", "4.5"))
 
     cliente = genai.Client(api_key=api_key)
     cfg = types.GenerateContentConfig(
@@ -185,8 +198,10 @@ def criar_reescritor_gemini(api_key, modelo):
         temperature=0.3,
         max_output_tokens=300,
     )
+    ultimo_chamado = 0.0
 
     def reescrever(texto, tela=None, metricas=None):
+        nonlocal ultimo_chamado
         if tela and metricas:
             conteudo = PROMPT_REESCRITA.format(
                 contexto=_contexto_estruturado(tela, metricas),
@@ -194,12 +209,32 @@ def criar_reescritor_gemini(api_key, modelo):
             )
         else:
             conteudo = f"Texto-base:\n{texto}"
-        resposta = cliente.models.generate_content(
-            model=modelo,
-            contents=conteudo,
-            config=cfg,
-        )
-        return resposta.text
+
+        for tentativa in range(1, max_tentativas + 1):
+            if ultimo_chamado > 0 and intervalo_s > 0:
+                espera = intervalo_s - (time.monotonic() - ultimo_chamado)
+                if espera > 0:
+                    time.sleep(espera)
+
+            ultimo_chamado = time.monotonic()
+            try:
+                resposta = cliente.models.generate_content(
+                    model=modelo,
+                    contents=conteudo,
+                    config=cfg,
+                )
+                return resposta.text
+            except Exception as erro:
+                if _eh_limite_taxa(erro) and tentativa < max_tentativas:
+                    pausa = 15 * tentativa
+                    print(
+                        f"  [insights] limite de taxa (429); aguardando {pausa}s "
+                        f"(tentativa {tentativa}/{max_tentativas})..."
+                    )
+                    time.sleep(pausa)
+                    ultimo_chamado = 0.0
+                    continue
+                raise
 
     reescrever._aceita_contexto = True
     return reescrever
