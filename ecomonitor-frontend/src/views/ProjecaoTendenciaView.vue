@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import FatorCard from '@/components/cards/FatorCard.vue'
 import MetricaCard from '@/components/cards/MetricaCard.vue'
+import MetodologiaProjecao from '@/components/cards/MetodologiaProjecao.vue'
 import LegendaGrafico, { type ItemLegenda } from '@/components/charts/LegendaGrafico.vue'
 import ProjecaoChart from '@/components/charts/ProjecaoChart.vue'
 import BotaoExportarPng from '@/components/charts/BotaoExportarPng.vue'
@@ -51,6 +52,9 @@ const tendencia = computed(() => {
   if (!base.value || !final.value) return null
   return final.value.valor_projetado_km2 < base.value.area_km2 ? 'queda' : 'alta'
 })
+
+// Pop-up "Explorar Metodologia" (RF19 / UC12).
+const metodologiaAberta = ref(false)
 
 // Botão "Exportar PNG" do gráfico de projeção (RF17).
 const graficoProjecao = ref<InstanceType<typeof ProjecaoChart> | null>(null)
@@ -121,8 +125,12 @@ onBeforeUnmount(() => exportacao.limpar())
       <div class="projecao__fatores-texto">
         <h2 class="projecao__fatores-titulo">Fatores de Influência</h2>
         <p>{{ INTRODUCAO_FATORES }}</p>
-        <!-- Sem destino definido (RF19 / UC12): por enquanto o botão não faz nada. -->
-        <button type="button" class="projecao__metodologia">
+        <button
+          type="button"
+          class="projecao__metodologia"
+          aria-haspopup="dialog"
+          @click="metodologiaAberta = true"
+        >
           Explorar Metodologia
           <AppIcon name="arrow-right" :size="16" />
         </button>
@@ -138,6 +146,8 @@ onBeforeUnmount(() => exportacao.limpar())
         />
       </div>
     </div>
+
+    <MetodologiaProjecao :aberto="metodologiaAberta" @fechar="metodologiaAberta = false" />
   </div>
 </template>
 
@@ -257,6 +267,11 @@ onBeforeUnmount(() => exportacao.limpar())
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
+  cursor: pointer;
+}
+
+.projecao__metodologia:hover {
+  text-decoration: underline;
 }
 
 .projecao__fatores {
