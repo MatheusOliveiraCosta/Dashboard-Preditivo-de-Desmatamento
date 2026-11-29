@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import ChartCard from '@/components/cards/ChartCard.vue'
 import MapaDesmatamento from '@/components/maps/MapaDesmatamento.vue'
 import InsightCard from '@/components/cards/InsightCard.vue'
@@ -9,6 +9,7 @@ import FilterBar from '@/components/filters/FilterBar.vue'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import { useOverview } from '@/composables/useOverview'
 import { useExportacaoStore } from '@/stores/exportacao'
+import { baixarPng } from '@/utils/exportPng'
 
 const { dados, kpi, serie, carregando, erro } = useOverview()
 const exportacao = useExportacaoStore()
@@ -32,6 +33,13 @@ const subtitulo = computed(() =>
 
 // Queda no desmatamento é a "boa notícia" (verde); alta fica em vermelho.
 const tendenciaCrescente = computed(() => (kpi.value?.variacao_percentual ?? 0) > 0)
+
+// Botão "Exportar PNG" do card do gráfico (RF17).
+const graficoHistorico = ref<InstanceType<typeof HistoricoChart> | null>(null)
+function exportarGrafico() {
+  const imagem = graficoHistorico.value?.exportarPng()
+  if (imagem) baixarPng(imagem, `desmatamento-historico-${anoInicial.value ?? ''}-${anoFinal.value ?? ''}`)
+}
 
 // O botão "Exportar Dados CSV" do cabeçalho baixa o que está na tela.
 watchEffect(() => {
@@ -74,8 +82,13 @@ onBeforeUnmount(() => exportacao.limpar())
 
     <FilterBar :ano-inicial="anoInicial" :ano-final="anoFinal" />
 
-    <ChartCard titulo="Histórico de Desmatamento" :subtitulo="subtitulo">
-      <HistoricoChart :serie="serie" />
+    <ChartCard
+      titulo="Histórico de Desmatamento"
+      :subtitulo="subtitulo"
+      exportavel
+      @exportar="exportarGrafico"
+    >
+      <HistoricoChart ref="graficoHistorico" :serie="serie" />
     </ChartCard>
 
     <section class="visao-geral__detalhes">

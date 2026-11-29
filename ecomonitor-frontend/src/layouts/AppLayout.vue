@@ -3,17 +3,24 @@ import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import { useTelaCheia } from '@/composables/useTelaCheia'
 
 const route = useRoute()
+const telaCheia = useTelaCheia()
 // Telas com meta.larguraTotal (ex.: Modo Apresentação) cuidam do próprio espaçamento e fundo.
 const larguraTotal = computed(() => route.meta.larguraTotal === true)
+// Em tela cheia, o Modo Apresentação fica sem menu lateral e sem cabeçalho (RF20).
+const semMenus = computed(() => larguraTotal.value && telaCheia.ativa.value)
 </script>
 
 <template>
   <div class="layout">
-    <AppSidebar />
-    <AppHeader />
-    <main class="layout__conteudo" :class="{ 'layout__conteudo--total': larguraTotal }">
+    <AppSidebar v-if="!semMenus" />
+    <AppHeader v-if="!semMenus" />
+    <main
+      class="layout__conteudo"
+      :class="{ 'layout__conteudo--total': larguraTotal, 'layout__conteudo--sem-menus': semMenus }"
+    >
 
     <div class="layout__container">
       <RouterView v-slot="{ Component, route }">
@@ -50,5 +57,9 @@ const larguraTotal = computed(() => route.meta.larguraTotal === true)
 .layout__conteudo--total .layout__container {
   max-width: none;
   margin: 0;
+}
+.layout__conteudo--sem-menus {
+  margin-left: 0;
+  padding: 0;
 }
 </style>

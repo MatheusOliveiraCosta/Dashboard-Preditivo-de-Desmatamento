@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import HexagonoFiltro from '@/components/icons/HexagonoFiltro.vue'
+import AvisoSemDados from '@/components/filters/AvisoSemDados.vue'
+import { temDadosDeDesmatamento } from '@/composables/useDisponibilidadeDados'
 import { useLocalidades } from '@/composables/useLocalidades'
 import { useFiltrosStore } from '@/stores/filtros'
 
@@ -38,8 +40,37 @@ const intervalo = computed(() => {
 function aoMudar(evento: Event, tipo: 'estado' | 'bioma') {
   const valor = (evento.target as HTMLSelectElement).value
   const id = valor === '' ? null : Number(valor)
-  if (tipo === 'estado') filtros.selecionarEstado(id)
-  else filtros.selecionarBioma(id)
+  if (tipo === 'estado') {
+    filtros.selecionarEstado(id)
+    if (id !== null) void avisarSeSemDados(id)
+  } else {
+    filtros.selecionarBioma(id)
+  }
+}
+
+// Pop-up "sem dados por estado": só os 9 estados da Amazônia Legal têm dados do PRODES.
+const aviso = ref<{ aberto: boolean; estado: string }>({ aberto: false, estado: '' })
+const seletorBioma = ref<HTMLSelectElement | null>(null)
+
+async function avisarSeSemDados(id: number) {
+  const temDados = await temDadosDeDesmatamento(id)
+  // Se a pessoa já trocou de estado enquanto a consulta rodava, não avisa sobre o antigo.
+  if (temDados || filtros.estadoId !== id) return
+  const nome = estados.value.find((e) => e.id === id)?.nome ?? 'este estado'
+  aviso.value = { aberto: true, estado: nome }
+}
+
+function fecharAviso() {
+  aviso.value.aberto = false
+}
+
+// "Ver por bioma": volta para o Brasil e leva o foco para o seletor de bioma.
+async function verBiomas() {
+  fecharAviso()
+  filtros.selecionarEstado(null)
+  // Espera o pop-up fechar (ele devolve o foco para onde estava) antes de focar o bioma.
+  await nextTick()
+  seletorBioma.value?.focus()
 }
 </script>
 
@@ -67,7 +98,11 @@ function aoMudar(evento: Event, tipo: 'estado' | 'bioma') {
 
       <label class="filtros__select">
         <span class="sr-only">Bioma</span>
-        <select :value="filtros.biomaId ?? ''" @change="aoMudar($event, 'bioma')">
+        <select
+          ref="seletorBioma"
+          :value="filtros.biomaId ?? ''"
+          @change="aoMudar($event, 'bioma')"
+        >
           <option value="">Todos os Biomas</option>
           <option v-for="bioma in biomas" :key="bioma.id" :value="bioma.id">
             {{ bioma.nome }}
@@ -101,6 +136,13 @@ function aoMudar(evento: Event, tipo: 'estado' | 'bioma') {
         >{{ intervalo }}
       </p>
     </div>
+
+    <AvisoSemDados
+      :aberto="aviso.aberto"
+      :estado="aviso.estado"
+      @fechar="fecharAviso"
+      @ver-biomas="verBiomas"
+    />
   </section>
 </template>
 

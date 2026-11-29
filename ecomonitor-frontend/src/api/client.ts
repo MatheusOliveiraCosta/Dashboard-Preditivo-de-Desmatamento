@@ -21,6 +21,13 @@ if (!resposta.ok) {
       )
     }
 
+    if (path.includes('/projection')) {
+      throw new Error(
+        'Não há dados de desmatamento suficientes para projetar ' +
+        'a tendência desta localidade. Experimente outro estado ou bioma.'
+      )
+    }
+
     if (path.includes('/climate-correlation')) {
       throw new Error(
         'Não existem dados climáticos suficientes para ' +

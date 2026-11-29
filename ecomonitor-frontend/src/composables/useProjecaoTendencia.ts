@@ -28,10 +28,15 @@ export function useProjecaoTendencia() {
 
   const regionalDisponivel = computed(() => dados.value?.regional != null)
 
-  // Se a visão regional deixar de existir (filtro limpo), volta para a geral.
-  watch(regionalDisponivel, (disponivel) => {
-    if (!disponivel) tipoVisao.value = 'geral'
-  })
+  // Com um estado ou bioma selecionado, a tela abre na visão regional (a mesma que o
+  // Modo Apresentação mostra); sem filtro, volta para a geral. O botão continua alternando.
+  watch(
+    regionalDisponivel,
+    (disponivel) => {
+      tipoVisao.value = disponivel ? 'regional' : 'geral'
+    },
+    { immediate: true },
+  )
 
   const visao = computed(() => {
     if (!dados.value) return null

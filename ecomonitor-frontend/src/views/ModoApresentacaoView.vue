@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import ApresentacaoLinhaChart from '@/components/charts/ApresentacaoLinhaChart.vue'
+import CorrelacaoChart from '@/components/charts/CorrelacaoChart.vue'
+import LegendaGrafico, { type ItemLegenda } from '@/components/charts/LegendaGrafico.vue'
 import ProjecaoChart from '@/components/charts/ProjecaoChart.vue'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import { useApresentacao } from '@/composables/useApresentacao'
+import { useTelaCheia } from '@/composables/useTelaCheia'
 import { useExportacaoStore } from '@/stores/exportacao'
 import { formatarCompacto } from '@/utils/formatar'
+import { baixarCsv } from '@/utils/exportCsv'
 import { baixarPng } from '@/utils/exportPng'
 
 const {
@@ -14,36 +18,97 @@ const {
   slide,
   proximo,
   anterior,
+  irPara,
   serieEvolucao,
+  serieCorrelacao,
+  temperaturaMedia,
   totalAcumulado,
   visaoProjecao,
   valorFinalProjecao,
   erro,
 } = useApresentacao()
 const exportacao = useExportacaoStore()
+const telaCheia = useTelaCheia()
+
+// Se um slide some (ex.: correlação sem dados suficientes), a posição atual continua válida.
+watch(
+  () => slides.value.length,
+  () => irPara(indice.value),
+)
+
+// Mesma legenda da tela Correlação Climática (três séries no mesmo gráfico).
+const legendaCorrelacao: ItemLegenda[] = [
+  { rotulo: 'Desmatamento (km²)', estilo: 'linha', cor: '#93000a' },
+  { rotulo: 'Temperatura (°C)', estilo: 'tracejado', cor: '#b45309' },
+  { rotulo: 'Precipitação (mm)', estilo: 'quadrado', cor: '#2d5a27' },
+]
+
+const graus = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
 // Métrica em destaque (canto superior esquerdo do gráfico) de cada slide.
 const metrica = computed(() => {
   if (slide.value.id === 'evolucao') {
-    return { rotulo: 'Total acumulado', valor: formatarCompacto(totalAcumulado.value) }
+    return {
+      rotulo: 'Total acumulado',
+      valor: serieEvolucao.value.length ? formatarCompacto(totalAcumulado.value) : '—',
+      unidade: 'km²',
+    }
+  }
+  if (slide.value.id === 'correlacao') {
+    const media = temperaturaMedia.value
+    return {
+      rotulo: 'Temperatura média no período',
+      valor: media === null ? '—' : graus.format(media),
+      unidade: '°C',
+    }
   }
   const final = valorFinalProjecao.value
   return {
     rotulo: `Projeção (${final?.ano ?? '—'})`,
     valor: final ? formatarCompacto(final.valor_projetado_km2) : '—',
+    unidade: 'km²',
   }
 })
 
+// Localidade sem dados (ex.: estado fora das áreas monitoradas pelo PRODES):
+// em vez de um gráfico vazio, a apresentação mostra um aviso.
+const semDados = computed(() =>
+  slide.value.id === 'evolucao'
+    ? serieEvolucao.value.length === 0
+    : slide.value.id === 'projecao'
+      ? visaoProjecao.value === null
+      : serieCorrelacao.value.length < 2,
+)
+
 // Gráfico exibido agora (usado pelo botão "Exportar Gráfico PNG").
-const grafico = ref<InstanceType<typeof ApresentacaoLinhaChart | typeof ProjecaoChart> | null>(null)
+const grafico = ref<InstanceType<
+  typeof ApresentacaoLinhaChart | typeof CorrelacaoChart | typeof ProjecaoChart
+> | null>(null)
 
 function exportarGrafico() {
   const imagem = grafico.value?.exportarPng()
   if (imagem) baixarPng(imagem, `grafico-${slide.value.id}`)
 }
 
+// Em tela cheia o cabeçalho some, então a própria apresentação também tem o botão de CSV (RF16).
+function exportarDados() {
+  if (exportacao.disponivel) baixarCsv(exportacao.nomeArquivo, exportacao.linhas)
+}
+
 // O botão "Exportar Dados CSV" do cabeçalho baixa os dados do gráfico exibido.
 watchEffect(() => {
+  if (slide.value.id === 'correlacao') {
+    exportacao.registrar('correlacao-climatica', [
+      ['ano', 'area_desmatada_km2', 'temperatura_media_c', 'precipitacao_total_mm'],
+      ...serieCorrelacao.value.map((p) => [
+        p.ano,
+        p.area_km2,
+        p.temperatura_media_c,
+        p.precipitacao_mm,
+      ]),
+    ])
+    return
+  }
   if (slide.value.id === 'evolucao') {
     exportacao.registrar('evolucao-desmatamento', [
       ['ano', 'area_desmatada_km2'],
@@ -65,20 +130,47 @@ watchEffect(() => {
   ])
 })
 
-// Setas do teclado passam os gráficos, útil em apresentações com controle remoto.
+// Teclado: setas (e PageUp/PageDown, que é o que os passadores de slide enviam)
+// trocam o gráfico; Home/End vão para o primeiro/último; F liga/desliga a tela cheia.
 function aoTeclar(evento: KeyboardEvent) {
-  if (evento.key === 'ArrowRight') proximo()
-  else if (evento.key === 'ArrowLeft') anterior()
+  if (evento.altKey || evento.ctrlKey || evento.metaKey) return
+  // Espaço em um botão focado deve só acionar o botão, não trocar o gráfico.
+  if (evento.key === ' ' && evento.target instanceof HTMLButtonElement) return
+  switch (evento.key) {
+    case 'ArrowRight':
+    case 'PageDown':
+    case ' ':
+      evento.preventDefault()
+      proximo()
+      break
+    case 'ArrowLeft':
+    case 'PageUp':
+      evento.preventDefault()
+      anterior()
+      break
+    case 'Home':
+      irPara(0)
+      break
+    case 'End':
+      irPara(slides.value.length - 1)
+      break
+    case 'f':
+    case 'F':
+      void telaCheia.alternar()
+      break
+  }
 }
 onMounted(() => window.addEventListener('keydown', aoTeclar))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', aoTeclar)
   exportacao.limpar()
+  // Ao sair do Modo Apresentação, o resto do dashboard volta com os menus.
+  void telaCheia.sair()
 })
 </script>
 
 <template>
-  <div class="apresentacao">
+  <div class="apresentacao" :class="{ 'apresentacao--tela-cheia': telaCheia.ativa.value }">
     <span class="apresentacao__brilho apresentacao__brilho--verde" aria-hidden="true" />
     <span class="apresentacao__brilho apresentacao__brilho--laranja" aria-hidden="true" />
 
@@ -90,10 +182,37 @@ onBeforeUnmount(() => {
           {{ slide.titulo[0] }}<br />
           {{ slide.titulo[1] }}
         </h1>
-        <button type="button" class="apresentacao__exportar" @click="exportarGrafico">
-          <AppIcon name="download" :size="16" />
-          Exportar Gráfico PNG
-        </button>
+        <div class="apresentacao__acoes">
+          <button
+            type="button"
+            class="apresentacao__botao"
+            :disabled="!exportacao.disponivel"
+            @click="exportarDados"
+          >
+            <AppIcon name="download" :size="16" />
+            Exportar Dados CSV
+          </button>
+          <button
+            type="button"
+            class="apresentacao__exportar"
+            :disabled="semDados"
+            @click="exportarGrafico"
+          >
+            <AppIcon name="download" :size="16" />
+            Exportar Gráfico PNG
+          </button>
+          <button
+            v-if="telaCheia.suportada"
+            type="button"
+            class="apresentacao__botao"
+            :aria-pressed="telaCheia.ativa.value"
+            title="Atalho: tecla F"
+            @click="telaCheia.alternar()"
+          >
+            <AppIcon :name="telaCheia.ativa.value ? 'minimize' : 'maximize'" :size="16" />
+            {{ telaCheia.ativa.value ? 'Sair da tela cheia' : 'Tela cheia' }}
+          </button>
+        </div>
       </header>
 
       <hr class="apresentacao__separador" />
@@ -107,17 +226,27 @@ onBeforeUnmount(() => {
             <p class="apresentacao__metrica-rotulo">{{ metrica.rotulo }}</p>
             <p class="apresentacao__metrica-valor">
               {{ metrica.valor }}
-              <span class="apresentacao__metrica-unidade">km²</span>
+              <span class="apresentacao__metrica-unidade">{{ metrica.unidade }}</span>
             </p>
           </div>
           <span class="apresentacao__metrica-divisor" aria-hidden="true" />
         </div>
 
+        <LegendaGrafico v-if="slide.id === 'correlacao'" :itens="legendaCorrelacao" />
+
         <div class="apresentacao__canvas">
+          <p v-if="semDados" class="apresentacao__vazio">
+            Não há dados para este gráfico na localidade selecionada.
+          </p>
           <ApresentacaoLinhaChart
-            v-if="slide.id === 'evolucao'"
+            v-else-if="slide.id === 'evolucao'"
             ref="grafico"
             :serie="serieEvolucao"
+          />
+          <CorrelacaoChart
+            v-else-if="slide.id === 'correlacao'"
+            ref="grafico"
+            :serie="serieCorrelacao"
           />
           <ProjecaoChart v-else-if="visaoProjecao" ref="grafico" :visao="visaoProjecao" />
         </div>
@@ -208,6 +337,50 @@ onBeforeUnmount(() => {
   color: var(--color-text);
 }
 
+.apresentacao__vazio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  text-align: center;
+}
+
+.apresentacao--tela-cheia {
+  min-height: 100vh;
+}
+
+.apresentacao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.apresentacao__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.apresentacao__botao:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.apresentacao__botao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .apresentacao__exportar {
   display: inline-flex;
   align-items: center;
@@ -221,6 +394,11 @@ onBeforeUnmount(() => {
   font-weight: 600;
   line-height: 20px;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.08));
+}
+
+.apresentacao__exportar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .apresentacao__separador {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import MapaDesmatamento from '@/components/maps/MapaDesmatamento.vue'
 import IndicadorCard from '@/components/cards/IndicadorCard.vue'
 import PainelExplicativo from '@/components/cards/PainelExplicativo.vue'
 import CorrelacaoChart from '@/components/charts/CorrelacaoChart.vue'
+import BotaoExportarPng from '@/components/charts/BotaoExportarPng.vue'
+import { baixarPng } from '@/utils/exportPng'
 import LegendaGrafico, { type ItemLegenda } from '@/components/charts/LegendaGrafico.vue'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import { useCorrelacaoClimatica } from '@/composables/useCorrelacaoClimatica'
@@ -159,6 +161,16 @@ const descricaoSupressao = computed(() =>
 )
 
 
+// Botão "Exportar PNG" do gráfico de correlação (RF17).
+// Só aparece com 2+ anos: com um ano só a tela mostra barras em HTML, não um gráfico.
+const graficoCorrelacao = ref<InstanceType<typeof CorrelacaoChart> | null>(null)
+function exportarGrafico() {
+  const imagem = graficoCorrelacao.value?.exportarPng()
+  if (imagem) {
+    baixarPng(imagem, `correlacao-climatica-${anoInicial.value ?? ''}-${anoFinal.value ?? ''}`)
+  }
+}
+
 // O botão "Exportar Dados CSV" do cabeçalho baixa o que está na tela.
 watchEffect(() => {
   exportacao.registrar('correlacao-climatica', [
@@ -211,6 +223,12 @@ onBeforeUnmount(() => exportacao.limpar())
     <div class="correlacao__grade" :aria-busy="carregando">
       <div class="correlacao__principal">
         <section class="correlacao__grafico" aria-label="Desmatamento, temperatura e precipitação">
+          <BotaoExportarPng
+            v-if="serie.length >= 2"
+            class="correlacao__exportar-png"
+            compacto
+            @click="exportarGrafico"
+          />
           <div class="correlacao__legenda">
             <LegendaGrafico :itens="legenda" />
           </div>
@@ -220,6 +238,7 @@ onBeforeUnmount(() => exportacao.limpar())
             <!-- Gráfico original, quando existem vários anos -->
             <CorrelacaoChart
               v-if="serie.length >= 2"
+              ref="graficoCorrelacao"
               :serie="serie"
             />
 
@@ -528,6 +547,13 @@ onBeforeUnmount(() => exportacao.limpar())
   box-shadow:
     0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.correlacao__exportar-png {
+  position: absolute;
+  top: 16px;
+  left: 24px;
+  z-index: 1;
 }
 
 .correlacao__legenda {
