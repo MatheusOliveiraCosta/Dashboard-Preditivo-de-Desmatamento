@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import AppIcon from '@/components/icons/AppIcon.vue'
+import BotaoExportarPng from '@/components/charts/BotaoExportarPng.vue'
 
-defineProps<{ titulo: string; subtitulo?: string }>()
-defineEmits<{ ampliar: [] }>()
+// `exportavel` mostra o botão "Exportar PNG" (RF17); a tela trata o evento `exportar`.
+defineProps<{ titulo: string; subtitulo?: string; exportavel?: boolean }>()
+defineEmits<{ ampliar: []; exportar: [] }>()
 </script>
 
 <template>
@@ -12,14 +14,17 @@ defineEmits<{ ampliar: [] }>()
         <h2 class="chart-card__titulo">{{ titulo }}</h2>
         <p v-if="subtitulo" class="chart-card__subtitulo">{{ subtitulo }}</p>
       </div>
-      <button
-        type="button"
-        class="chart-card__ampliar"
-        aria-label="Ampliar gráfico"
-        @click="$emit('ampliar')"
-      >
-        <AppIcon name="expand" :size="16" />
-      </button>
+      <div class="chart-card__acoes">
+        <BotaoExportarPng v-if="exportavel" @click="$emit('exportar')" />
+        <button
+          type="button"
+          class="chart-card__ampliar"
+          aria-label="Ampliar gráfico"
+          @click="$emit('ampliar')"
+        >
+          <AppIcon name="expand" :size="16" />
+        </button>
+      </div>
     </header>
     <div class="chart-card__corpo">
       <slot />
@@ -58,6 +63,13 @@ defineEmits<{ ampliar: [] }>()
   color: var(--color-text-muted);
   font-size: 16px;
   line-height: 25.6px;
+}
+
+.chart-card__acoes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 
 .chart-card__ampliar {

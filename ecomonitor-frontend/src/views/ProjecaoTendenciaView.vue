@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import FatorCard from '@/components/cards/FatorCard.vue'
 import MetricaCard from '@/components/cards/MetricaCard.vue'
 import LegendaGrafico, { type ItemLegenda } from '@/components/charts/LegendaGrafico.vue'
 import ProjecaoChart from '@/components/charts/ProjecaoChart.vue'
+import BotaoExportarPng from '@/components/charts/BotaoExportarPng.vue'
+import { baixarPng } from '@/utils/exportPng'
 import ToggleSegmentado, { type OpcaoToggle } from '@/components/filters/ToggleSegmentado.vue'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import { useProjecaoTendencia, type TipoVisao } from '@/composables/useProjecaoTendencia'
@@ -48,6 +50,13 @@ const tendencia = computed(() => {
   if (!base.value || !final.value) return null
   return final.value.valor_projetado_km2 < base.value.area_km2 ? 'queda' : 'alta'
 })
+
+// Botão "Exportar PNG" do gráfico de projeção (RF17).
+const graficoProjecao = ref<InstanceType<typeof ProjecaoChart> | null>(null)
+function exportarGrafico() {
+  const imagem = graficoProjecao.value?.exportarPng()
+  if (imagem) baixarPng(imagem, `projecao-${tipoVisao.value}`)
+}
 
 // O botão "Exportar Dados CSV" do cabeçalho baixa o que está na tela.
 watchEffect(() => {
@@ -96,10 +105,13 @@ onBeforeUnmount(() => exportacao.limpar())
       <section class="projecao__grafico" aria-label="Histórico e projeção do desmatamento">
         <header class="projecao__cabecalho">
           <LegendaGrafico :itens="legenda" variante="plana" />
-          <ToggleSegmentado v-model="tipoVisao" :opcoes="opcoes" rotulo="Tipo de projeção" />
+          <div class="projecao__acoes-grafico">
+            <ToggleSegmentado v-model="tipoVisao" :opcoes="opcoes" rotulo="Tipo de projeção" />
+            <BotaoExportarPng v-if="visao" @click="exportarGrafico" />
+          </div>
         </header>
         <div class="projecao__canvas">
-          <ProjecaoChart v-if="visao" :visao="visao" />
+          <ProjecaoChart v-if="visao" ref="graficoProjecao" :visao="visao" />
         </div>
       </section>
     </div>
@@ -198,6 +210,13 @@ onBeforeUnmount(() => exportacao.limpar())
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.projecao__acoes-grafico {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .projecao__canvas {
