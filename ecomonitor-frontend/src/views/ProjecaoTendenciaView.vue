@@ -24,7 +24,8 @@ const {
 } = useProjecaoTendencia()
 const exportacao = useExportacaoStore()
 
-const numero = new Intl.NumberFormat('pt-BR')
+// Áreas em km² sem casas decimais (a API devolve valores como 4334.983).
+const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 
 const opcoes = computed<OpcaoToggle<TipoVisao>[]>(() => [
   { valor: 'geral', rotulo: 'Geral' },

@@ -50,7 +50,7 @@ const metrica = computed(() => {
   if (slide.value.id === 'evolucao') {
     return {
       rotulo: 'Total acumulado',
-      valor: formatarCompacto(totalAcumulado.value),
+      valor: serieEvolucao.value.length ? formatarCompacto(totalAcumulado.value) : '—',
       unidade: 'km²',
     }
   }
@@ -69,6 +69,16 @@ const metrica = computed(() => {
     unidade: 'km²',
   }
 })
+
+// Localidade sem dados (ex.: estado fora das áreas monitoradas pelo PRODES):
+// em vez de um gráfico vazio, a apresentação mostra um aviso.
+const semDados = computed(() =>
+  slide.value.id === 'evolucao'
+    ? serieEvolucao.value.length === 0
+    : slide.value.id === 'projecao'
+      ? visaoProjecao.value === null
+      : serieCorrelacao.value.length < 2,
+)
 
 // Gráfico exibido agora (usado pelo botão "Exportar Gráfico PNG").
 const grafico = ref<InstanceType<
@@ -182,7 +192,12 @@ onBeforeUnmount(() => {
             <AppIcon name="download" :size="16" />
             Exportar Dados CSV
           </button>
-          <button type="button" class="apresentacao__exportar" @click="exportarGrafico">
+          <button
+            type="button"
+            class="apresentacao__exportar"
+            :disabled="semDados"
+            @click="exportarGrafico"
+          >
             <AppIcon name="download" :size="16" />
             Exportar Gráfico PNG
           </button>
@@ -220,8 +235,11 @@ onBeforeUnmount(() => {
         <LegendaGrafico v-if="slide.id === 'correlacao'" :itens="legendaCorrelacao" />
 
         <div class="apresentacao__canvas">
+          <p v-if="semDados" class="apresentacao__vazio">
+            Não há dados para este gráfico na localidade selecionada.
+          </p>
           <ApresentacaoLinhaChart
-            v-if="slide.id === 'evolucao'"
+            v-else-if="slide.id === 'evolucao'"
             ref="grafico"
             :serie="serieEvolucao"
           />
@@ -319,6 +337,15 @@ onBeforeUnmount(() => {
   color: var(--color-text);
 }
 
+.apresentacao__vazio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  text-align: center;
+}
+
 .apresentacao--tela-cheia {
   min-height: 100vh;
 }
@@ -367,6 +394,11 @@ onBeforeUnmount(() => {
   font-weight: 600;
   line-height: 20px;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.08));
+}
+
+.apresentacao__exportar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .apresentacao__separador {
