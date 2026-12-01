@@ -179,6 +179,82 @@ watchEffect(() => {
   ])
 })
 onBeforeUnmount(() => exportacao.limpar())
+
+async function baixarRelatorioClimatico() {
+  if (serie.value.length === 0) return
+
+  try {
+    const { jsPDF } = await import('jspdf')
+    const pdf = new jsPDF()
+
+    let y = 20
+
+    function escrever(texto: string, tamanho = 11) {
+      pdf.setFontSize(tamanho)
+
+      const linhas = pdf.splitTextToSize(texto, 180) as string[]
+
+      for (const linha of linhas) {
+        if (y > 275) {
+          pdf.addPage()
+          y = 20
+        }
+
+        pdf.text(linha, 15, y)
+        y += tamanho * 0.5 + 2
+      }
+
+      y += 5
+    }
+
+    pdf.setFont('helvetica', 'bold')
+    escrever('EcoMonitor', 20)
+    escrever('Relatorio de Correlacao Climatica', 15)
+
+    pdf.setFont('helvetica', 'normal')
+
+    escrever(`Periodo: ${periodo.value}`)
+    escrever(
+      `Data de emissao: ${new Date().toLocaleDateString('pt-BR')}`
+    )
+
+    escrever('Indicadores ambientais', 14)
+
+    for (const ponto of serie.value) {
+      escrever(`Ano: ${ponto.ano}`)
+
+      escrever(
+        `Desmatamento: ${formatarGrafico(ponto.area_km2)} km2`
+      )
+
+      escrever(
+        `Temperatura media: ${formatarGrafico(ponto.temperatura_media_c)} graus Celsius`
+      )
+
+      escrever(
+        `Precipitacao: ${formatarGrafico(ponto.precipitacao_mm)} mm`
+      )
+    }
+
+    if (dados.value?.insight) {
+      escrever('Analise dos dados', 14)
+      escrever(dados.value.insight)
+    }
+
+    escrever('Observacao metodologica', 14)
+
+    escrever(
+      'Quando existe apenas um ano de dados, nao e possivel ' +
+      'estabelecer uma correlacao temporal confiavel. ' +
+      'Os valores apresentados correspondem aos registros disponiveis.'
+    )
+
+    pdf.save('ecomonitor-correlacao-climatica.pdf')
+  } catch (erro) {
+    console.error('Erro ao gerar relatório climático:', erro)
+    window.alert('Não foi possível gerar o relatório.')
+  }
+}
 </script>
 
 <template>
@@ -205,8 +281,8 @@ onBeforeUnmount(() => exportacao.limpar())
         <button
           type="button"
           class="correlacao__relatorio"
-          disabled
-          title="Relatório ainda não definido"
+          :disabled="carregando || serie.length === 0"
+          @click="baixarRelatorioClimatico"
         >
           <AppIcon name="download" :size="16" />
           Baixar Relatório
