@@ -10,6 +10,19 @@ Projeto desenvolvido na disciplina **Oficina de Integração**, da **UTFPR**, em
 
 **[Abrir EcoMonitor](https://ecomonitor-iota.vercel.app/)**
 
+> [!IMPORTANT]
+> ### ⚠️ Atenção: tempo de carregamento do EcoMonitor
+>
+> O EcoMonitor está disponível publicamente pela Vercel, porém **os gráficos, indicadores, mapas e demais informações podem levar algum tempo para serem carregados**, principalmente no primeiro acesso ou após um período de inatividade.
+>
+> Isso pode ocorrer devido ao tempo de resposta da infraestrutura de hospedagem, à inicialização do backend e às consultas ao banco de dados, que processa informações ambientais.
+>
+> **Recomendamos aguardar o carregamento completo das informações antes de utilizar os filtros ou analisar os resultados.**
+>
+> Caso os dados não apareçam, tente atualizar a página e aguardar novamente.
+>
+> **Observação:** esse comportamento não significa necessariamente que os dados estejam incorretos ou indisponíveis.
+
 > **Observação sobre a publicação:** o frontend foi disponibilizado na Vercel por meio de um fork mantido por um integrante da equipe. Assim, mudanças na `main` deste repositório podem depender da sincronização do fork e de um novo deploy para aparecer no site. O processamento de dados e a hospedagem da API são independentes do deploy do frontend.
 
 ---
