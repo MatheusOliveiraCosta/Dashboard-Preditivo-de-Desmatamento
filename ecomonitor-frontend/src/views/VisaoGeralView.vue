@@ -98,9 +98,8 @@ onBeforeUnmount(() => exportacao.limpar())
         :carregando="carregando"
       />
       <InsightCard
-        titulo="Análise de Redução"
-        :texto="dados?.insight ?? ''"
-        acao="Ler Relatório Completo"
+      titulo="Análise de Redução"
+      :texto="dados?.insight ?? ''"
       />
     </section>
   </div>
