@@ -49,6 +49,41 @@ watchEffect(() => {
   ])
 })
 onBeforeUnmount(() => exportacao.limpar())
+
+
+const zoomAberto = ref(false)
+const dialogZoom = ref<HTMLDialogElement | null>(null)
+
+let overflowOriginal = ''
+
+function abrirZoom() {
+  const dialog = dialogZoom.value
+
+  if (!dialog || dialog.open) return
+
+  overflowOriginal = document.body.style.overflow
+
+  dialog.showModal()
+  document.body.style.overflow = 'hidden'
+  zoomAberto.value = true
+}
+
+function fecharZoom() {
+  dialogZoom.value?.close()
+}
+
+function aoFecharZoom() {
+  zoomAberto.value = false
+  document.body.style.overflow = overflowOriginal
+}
+
+onBeforeUnmount(() => {
+  if (dialogZoom.value?.open) {
+    dialogZoom.value.close()
+    document.body.style.overflow = overflowOriginal
+  }
+})
+
 </script>
 
 <template>
@@ -87,8 +122,12 @@ onBeforeUnmount(() => exportacao.limpar())
       :subtitulo="subtitulo"
       exportavel
       @exportar="exportarGrafico"
+      @ampliar="abrirZoom"
     >
-      <HistoricoChart ref="graficoHistorico" :serie="serie" />
+      <HistoricoChart
+        ref="graficoHistorico"
+        :serie="serie"
+      />
     </ChartCard>
 
     <section class="visao-geral__detalhes">
@@ -103,6 +142,43 @@ onBeforeUnmount(() => exportacao.limpar())
       />
     </section>
   </div>
+
+  
+<Teleport to="body">
+  <dialog
+    ref="dialogZoom"
+    class="visao-geral__zoom"
+    aria-labelledby="titulo-grafico-ampliado"
+    @click.self="fecharZoom"
+    @close="aoFecharZoom"
+  >
+    <header class="visao-geral__zoom-cabecalho">
+      <div>
+        <h2 id="titulo-grafico-ampliado">
+          Histórico de Desmatamento
+        </h2>
+        <p>{{ subtitulo }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="visao-geral__zoom-fechar"
+        aria-label="Fechar gráfico ampliado"
+        @click="fecharZoom"
+      >
+        <span aria-hidden="true" class="visao-geral__zoom-icone-fechar">×</span>
+      </button>
+    </header>
+
+    <div class="visao-geral__zoom-grafico">
+      <HistoricoChart
+        v-if="zoomAberto"
+        :serie="serie"
+      />
+    </div>
+  </dialog>
+</Teleport>
+
 </template>
 
 <style scoped>
@@ -150,5 +226,114 @@ onBeforeUnmount(() => exportacao.limpar())
   border: 1px solid var(--color-danger);
   border-radius: var(--radius-sm);
   color: var(--color-danger);
+}
+
+
+/* Janela ampliada */
+.visao-geral__zoom {
+  width: min(1250px, 94vw);
+  max-width: none;
+  max-height: 90dvh;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-card);
+  color: var(--color-text);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.22);
+}
+
+/* Fundo escurecido e desfocado */
+.visao-geral__zoom::backdrop {
+  background: rgba(13, 30, 18, 0.45);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+/* Cabeçalho do modal */
+.visao-geral__zoom-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.visao-geral__zoom-cabecalho h2 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.visao-geral__zoom-cabecalho p {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+/* Botão de fechar */
+.visao-geral__zoom-fechar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.visao-geral__zoom-fechar:hover {
+  background: #e5ebe1;
+  transform: rotate(90deg);
+}
+
+.visao-geral__zoom-fechar:focus-visible {
+  outline: 2px solid #245c2c;
+  outline-offset: 3px;
+}
+
+/* Área do gráfico ampliado */
+.visao-geral__zoom-grafico {
+  position: relative;
+  width: 100%;
+  height: min(65dvh, 620px);
+  min-height: 300px;
+}
+
+/* Responsividade */
+@media (max-width: 640px) {
+  .visao-geral__zoom {
+    width: 96vw;
+    padding: 16px;
+  }
+
+  .visao-geral__zoom-cabecalho h2 {
+    font-size: 21px;
+  }
+
+  .visao-geral__zoom-grafico {
+    height: 55dvh;
+    min-height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visao-geral__zoom-fechar {
+    transition: none;
+  }
+
+  .visao-geral__zoom-fechar:hover {
+    transform: none;
+  }
+}
+
+.visao-geral__zoom-icone-fechar {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
 }
 </style>
