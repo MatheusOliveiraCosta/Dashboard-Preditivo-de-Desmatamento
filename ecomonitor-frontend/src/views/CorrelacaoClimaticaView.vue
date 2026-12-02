@@ -588,4 +588,69 @@ onBeforeUnmount(() => exportacao.limpar())
     grid-column: 1 / -1;
   }
 }
+
+@media (max-width: 760px) {
+  .correlacao {
+    gap: 24px;
+  }
+
+  .correlacao__topo {
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .correlacao__titulos {
+    gap: 10px;
+    flex-basis: 100%;
+  }
+
+  .correlacao__titulo {
+    font-size: clamp(26px, 8vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.7px;
+  }
+
+  .correlacao__lide {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .correlacao__acoes {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .correlacao__grade {
+    gap: 16px;
+  }
+
+  .correlacao__grafico {
+    padding: 112px 12px 12px;
+  }
+
+  .correlacao__exportar-png {
+    top: 12px;
+    left: 12px;
+  }
+
+  .correlacao__legenda {
+    top: 58px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
+
+  .correlacao__canvas {
+    height: 300px;
+  }
+
+  .correlacao__indicadores {
+    gap: 12px;
+  }
+
+  .correlacao__barras {
+    gap: 18px;
+    padding: 8px;
+  }
+}
 </style>

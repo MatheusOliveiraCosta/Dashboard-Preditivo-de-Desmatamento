@@ -282,4 +282,49 @@ async function verBiomas() {
   }
 }
 
+@media (max-width: 600px) {
+  .filtros {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .filtros__linha {
+    gap: 10px;
+  }
+
+  .filtros__espacial {
+    flex: 1 1 100%;
+    padding: 0 0 8px;
+    margin: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filtros__select {
+    flex: 1 1 calc(50% - 5px);
+    width: auto;
+    min-width: 0;
+  }
+
+  .filtros__select select {
+    padding-left: 10px;
+    font-size: 12px;
+  }
+
+  .filtros__linha--periodo {
+    gap: 8px;
+  }
+
+  .filtros__periodo {
+    flex: 1 1 0;
+    padding: 8px 10px;
+  }
+
+  .filtros__descricao {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 12px;
+  }
+}
+
 </style>

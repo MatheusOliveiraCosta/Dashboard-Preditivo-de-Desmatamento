@@ -152,4 +152,21 @@ onBeforeUnmount(() => exportacao.limpar())
   border-radius: var(--radius-sm);
   color: var(--color-danger);
 }
+
+@media (max-width: 760px) {
+  .visao-geral__kpis {
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .visao-geral__detalhes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .visao-geral__unidade {
+    font-size: 18px;
+  }
+}
 </style>

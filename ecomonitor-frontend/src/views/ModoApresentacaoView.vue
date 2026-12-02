@@ -538,4 +538,84 @@ onBeforeUnmount(() => {
     padding: 24px 16px 16px;
   }
 }
+
+@media (max-width: 600px) {
+  .apresentacao {
+    min-height: calc(100svh - var(--header-height));
+    padding: 20px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .apresentacao__titulo {
+    font-size: clamp(30px, 9vw, 38px);
+    line-height: 1.12;
+  }
+
+  .apresentacao__acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .apresentacao__botao,
+  .apresentacao__exportar {
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .apresentacao__separador {
+    margin: 24px 0 16px;
+  }
+
+  .apresentacao__grafico {
+    gap: 16px;
+    padding: 16px 12px 12px;
+    border-radius: 20px;
+  }
+
+  .apresentacao__metrica {
+    width: 100%;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .apresentacao__metrica-valor {
+    font-size: clamp(32px, 10vw, 42px);
+    line-height: 1.1;
+  }
+
+  .apresentacao__metrica-unidade {
+    font-size: 18px;
+  }
+
+  .apresentacao__canvas {
+    height: 280px;
+  }
+
+  .apresentacao__rodape {
+    padding: 20px 4px 0;
+  }
+
+  .apresentacao__status {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+  }
+
+  .apresentacao__ponto {
+    flex: none;
+    width: 10px;
+    height: 10px;
+  }
+
+  .apresentacao__controles {
+    gap: 10px;
+  }
+
+  .apresentacao__seta {
+    width: 48px;
+    height: 48px;
+  }
+}
 </style>

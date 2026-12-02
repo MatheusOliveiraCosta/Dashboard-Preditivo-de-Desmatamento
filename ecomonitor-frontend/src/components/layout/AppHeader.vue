@@ -103,4 +103,65 @@ function exportar() {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.header__exportar:not(:disabled) {
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.header__exportar:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 980px) {
+  .header {
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    left: 0;
+    height: var(--header-height);
+    padding: 0 16px;
+  }
+
+  .header__contexto {
+    min-width: 0;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 0.7px;
+  }
+
+  .header__contexto > :first-child,
+  .header__contexto > :nth-child(2),
+  .header__divisor {
+    display: none;
+  }
+
+  .header__contexto > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header__acoes {
+    flex: none;
+    gap: 0;
+    margin-left: 12px;
+  }
+
+  .header__exportar {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__exportar:not(:disabled) {
+    transition: none;
+  }
+}
 </style>

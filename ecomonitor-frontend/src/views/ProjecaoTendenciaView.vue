@@ -286,4 +286,55 @@ onBeforeUnmount(() => exportacao.limpar())
     padding: 24px;
   }
 }
+
+@media (max-width: 760px) {
+  .projecao {
+    gap: 20px;
+  }
+
+  .projecao__titulo {
+    font-size: clamp(30px, 9vw, 38px);
+    line-height: 1.15;
+  }
+
+  .projecao__grade,
+  .projecao__contexto {
+    gap: 16px;
+  }
+
+  .projecao__lide {
+    padding-right: 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .projecao__metricas {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .projecao__grafico {
+    gap: 20px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .projecao__cabecalho {
+    align-items: flex-start;
+  }
+
+  .projecao__acoes-grafico {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .projecao__canvas {
+    height: 300px;
+  }
+
+  .projecao__fatores-texto {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+}
 </style>

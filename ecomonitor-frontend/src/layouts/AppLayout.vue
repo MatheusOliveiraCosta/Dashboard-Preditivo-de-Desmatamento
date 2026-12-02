@@ -62,4 +62,33 @@ const semMenus = computed(() => larguraTotal.value && telaCheia.ativa.value)
   margin-left: 0;
   padding: 0;
 }
+
+@media (max-width: 980px) {
+  .layout__conteudo {
+    margin-left: 76px;
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .layout__conteudo--sem-menus {
+    margin-left: 0;
+    padding: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout__conteudo {
+    margin-left: 0;
+    padding: calc(var(--header-height) + 20px) 16px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .layout__conteudo--total {
+    padding: var(--header-height) 0 0;
+  }
+
+  .layout__conteudo--sem-menus {
+    margin-left: 0;
+    padding: 0;
+  }
+}
 </style>

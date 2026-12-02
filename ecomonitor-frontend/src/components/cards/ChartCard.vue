@@ -88,4 +88,30 @@ defineEmits<{ ampliar: []; exportar: [] }>()
   position: relative;
   height: 340px;
 }
+
+@media (max-width: 600px) {
+  .chart-card {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .chart-card__cabecalho {
+    gap: 8px;
+  }
+
+  .chart-card__titulo {
+    font-size: clamp(20px, 6vw, 26px);
+    line-height: 1.2;
+  }
+
+  .chart-card__subtitulo {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .chart-card__corpo {
+    height: 260px;
+  }
+}
 </style>
