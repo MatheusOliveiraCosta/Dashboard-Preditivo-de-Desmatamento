@@ -50,7 +50,10 @@ jobs:
           CLIMA_DESDE: ${{ inputs.clima_desde || '2021' }}
         run: python etl/atualizar.py --clima-desde "$CLIMA_DESDE"
       - name: Mostrar o que mudou
-        run: git status --short && cat ecomonitor-frontend/public/dados/resumo.json
+        run: |
+          git diff --stat
+          git diff -U0 data/raw/prodes data/processed/clima_anual.csv
+          git diff -U0 --word-diff=porcelain ecomonitor-frontend/public/dados/localidades.json | head -c 3000
       - name: Publicar
         if: github.event_name != 'pull_request'
         run: |
