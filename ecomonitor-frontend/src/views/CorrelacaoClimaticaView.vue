@@ -97,6 +97,12 @@ const tituloDeficit = computed(() =>
 const supressaoEmAlta = computed(() => (indicadores.value?.taxa_supressao_pct ?? 0) > 0)
 
 
+// Com poucos pontos, uma correlação alta pode ser só coincidência.
+const MINIMO_DE_ANOS = 10
+const poucosAnos = computed(
+  () => serie.value.length >= 2 && serie.value.length < MINIMO_DE_ANOS,
+)
+
 const apenasUmAno = computed(() => serie.value.length === 1)
 
 const numeroAbsoluto = new Intl.NumberFormat('pt-BR', {
@@ -294,6 +300,11 @@ async function baixarRelatorioClimatico() {
       :ano-final="anoFinal"
     />
 
+
+    <p v-if="poucosAnos" class="correlacao__aviso" role="note">
+      <strong>Leia com cuidado:</strong> são poucos anos de dados ({{ serie.length }}). Isso não
+      basta para concluir que o clima e o desmatamento estão ligados.
+    </p>
 
     <div class="correlacao__grade" :aria-busy="carregando">
       <div class="correlacao__principal">
@@ -581,6 +592,16 @@ async function baixarRelatorioClimatico() {
 .correlacao__relatorio:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.correlacao__aviso {
+  padding: 12px 16px;
+  border: 1px solid #e3b27a;
+  border-radius: var(--radius-sm);
+  background: #fdf3e4;
+  color: #5c3208;
+  font-size: 15px;
+  line-height: 23px;
 }
 
 .correlacao__grade {

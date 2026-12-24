@@ -14,6 +14,18 @@ Projeto desenvolvido na disciplina **Oficina de Integração**, da **UTFPR**, em
 
 ---
 
+## 📸 Telas
+
+![Visão Geral no computador: indicadores, histórico e mapa colorido por estado](docs/prints/visao-geral.png)
+
+![Correlação Climática no computador](docs/prints/correlacao-climatica.png)
+
+<p align="center">
+  <img src="docs/prints/celular-visao-geral.png" width="240" alt="Visão Geral no celular">
+  <img src="docs/prints/celular-menu.png" width="240" alt="Menu aberto no celular">
+  <img src="docs/prints/celular-correlacao.png" width="240" alt="Correlação Climática no celular">
+</p>
+
 ## ✨ Funcionalidades
 
 O sistema é organizado em quatro telas principais:
@@ -187,6 +199,20 @@ Toda segunda-feira o GitHub Actions roda [`atualizar-dados.yml`](.github/workflo
 Se uma etapa falhar, o site continua com os dados anteriores. O PRODES é divulgado **uma vez por ano**, então na maioria das semanas só muda a data da verificação. Para rodar na hora: aba **Actions → Atualizar dados → Run workflow**.
 
 Para rodar no computador, com o banco em execução: `python etl/atualizar.py`.
+
+### Testes
+
+O GitHub roda todos eles a cada pull request ([`testes.yml`](.github/workflows/testes.yml)).
+
+```bash
+# Dados e API (precisa de um PostgreSQL local; veja tests/conftest.py)
+pip install -r requirements-dev.txt
+python -m pytest
+
+# Telas, no celular e no computador (dentro de ecomonitor-frontend/)
+npx playwright install chromium   # só na primeira vez
+npm run build && npm run test:e2e
+```
 
 ### Reprocessar partes do ETL
 
