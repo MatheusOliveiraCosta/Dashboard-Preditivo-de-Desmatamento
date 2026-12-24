@@ -26,6 +26,20 @@
   --content-max-width: 1280px;
 }
 
+/* Telas médias: menu só com ícones. No celular ele vira uma barra embaixo. */
+@media (max-width: 980px) {
+  :root {
+    --sidebar-width: 76px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sidebar-width: 0px;
+    --barra-inferior: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+
 *,
 *::before,
 *::after {

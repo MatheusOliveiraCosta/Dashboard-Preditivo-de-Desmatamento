@@ -99,6 +99,14 @@ withDefaults(
   letter-spacing: -1.08px;
 }
 
+/* Tablet: três cards lado a lado são estreitos para o número grande */
+@media (max-width: 1100px) {
+  .kpi__valor {
+    flex-wrap: wrap;
+    font-size: 28px;
+  }
+}
+
 @media (max-width: 640px) {
   .kpi {
     padding: 16px;

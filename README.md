@@ -8,9 +8,7 @@ Projeto desenvolvido na disciplina **Oficina de Integração**, da **UTFPR**, em
 
 ### 🌐 Acesse o projeto
 
-**[Abrir EcoMonitor](https://ecomonitor-iota.vercel.app/)**
-
-> **Observação sobre a publicação:** o endereço acima é publicado a partir de um fork mantido por um integrante da equipe. As mudanças deste repositório só aparecem lá depois que o fork for sincronizado.
+**[Abrir EcoMonitor](https://ecomonitor-brasil.vercel.app/)**
 
 ---
 
@@ -22,7 +20,7 @@ Projeto desenvolvido na disciplina **Oficina de Integração**, da **UTFPR**, em
 
 <p align="center">
   <img src="docs/prints/celular-visao-geral.png" width="240" alt="Visão Geral no celular">
-  <img src="docs/prints/celular-menu.png" width="240" alt="Menu aberto no celular">
+  <img src="docs/prints/celular-apresentacao.png" width="240" alt="Modo Apresentação no celular">
   <img src="docs/prints/celular-correlacao.png" width="240" alt="Correlação Climática no celular">
 </p>
 
@@ -268,6 +266,6 @@ Para evitar conflitos em um projeto colaborativo:
 2. Crie uma branch para cada funcionalidade ou correção.
 3. Faça commits pequenos, com mensagens descritivas.
 4. Abra um Pull Request para a `main` e revise as alterações antes do merge.
-5. Depois do merge, sincronize o fork vinculado à Vercel, quando necessário, para atualizar o frontend publicado.
+5. Depois do merge, a Vercel publica a `main` sozinha.
 
 Evite enviar arquivos `.env`, senhas, tokens, dumps de banco e artefrojeto distribuído sob a [licença MI](LICENSE).

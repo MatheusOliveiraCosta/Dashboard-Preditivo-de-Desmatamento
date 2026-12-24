@@ -6,9 +6,6 @@ import { useExportacaoStore } from '@/stores/exportacao'
 import { useFiltrosStore } from '@/stores/filtros'
 import { baixarCsv } from '@/utils/exportCsv'
 
-defineProps<{ menuAberto?: boolean }>()
-defineEmits<{ abrirMenu: [] }>()
-
 const exportacao = useExportacaoStore()
 const filtros = useFiltrosStore()
 const { todas } = useLocalidades()
@@ -25,17 +22,6 @@ function exportar() {
 
 <template>
   <header class="header">
-    <button
-      type="button"
-      class="header__menu"
-      aria-label="Abrir menu"
-      aria-controls="menu-lateral"
-      :aria-expanded="menuAberto"
-      @click="$emit('abrirMenu')"
-    >
-      <AppIcon name="menu" :size="24" />
-    </button>
-
     <p class="header__contexto">
       <span class="header__secao">Monitoramento do Desmatamento</span>
       <AppIcon class="header__secao" name="chevron-right" :size="12" />
@@ -120,33 +106,19 @@ function exportar() {
   cursor: not-allowed;
 }
 
-.header__menu,
 .header__exportar-curto {
   display: none;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .header {
-    left: 0;
-    padding: 0 16px 0 8px;
-    gap: 8px;
+    padding: 0 24px;
   }
+}
 
-  .header__menu {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--color-primary);
-  }
-
-  .header__contexto {
-    flex: 1;
-    min-width: 0;
+@media (max-width: 760px) {
+  .header {
+    padding: 0 16px;
   }
 
   .header__divisor {

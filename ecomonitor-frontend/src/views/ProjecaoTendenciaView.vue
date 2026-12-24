@@ -322,6 +322,20 @@ onBeforeUnmount(() => exportacao.limpar())
     border-radius: var(--radius-lg);
   }
 
+  .projecao__metricas {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .projecao__metricas > * {
+    flex: 1 1 140px;
+  }
+
+  .projecao__acoes-grafico {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .projecao__canvas {
     height: 320px;
   }
