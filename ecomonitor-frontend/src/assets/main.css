@@ -165,3 +165,23 @@ button {
     animation: none;
   }
 }
+
+/* Bloco cinza que pulsa enquanto o dado não chega */
+.esqueleto {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #e6ebe3 25%, #f3f6f1 50%, #e6ebe3 75%) 0 / 200% 100%;
+  animation: esqueleto 1.2s linear infinite;
+}
+
+@keyframes esqueleto {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
+}

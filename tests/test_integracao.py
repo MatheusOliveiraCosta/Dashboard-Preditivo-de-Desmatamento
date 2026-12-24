@@ -23,6 +23,7 @@ def esperado(conn, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "INMET_DIR", raw / "inmet")
     monkeypatch.setattr(config, "INMET_ESTACOES_BIOMA", raw / "inmet" / "estacoes_bioma.csv")
     monkeypatch.setattr(config, "PROCESSED_DIR", tmp_path / "processed")
+    monkeypatch.setattr(config, "CLIMA_CACHE", tmp_path / "processed" / "clima_anual.csv")
     monkeypatch.setattr(config, "CLIMA_COBERTURA_MIN", 0.01)  # os arquivos de teste são diários
     monkeypatch.setattr(config, "MIN_ESTADOS_BRASIL", 5)
     monkeypatch.setattr(config, "GEMINI_API_KEY", None)

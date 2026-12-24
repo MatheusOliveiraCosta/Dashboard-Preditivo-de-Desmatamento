@@ -98,3 +98,14 @@ export interface ProjectionResponse {
   regional: VisaoProjecao | null // null quando nenhuma localidade está selecionada
   atualizado_em: string | null
 }
+
+// ---- public/dados/resumo.json (só no modo estático) ----
+
+export interface Resumo {
+  verificado_em: string // última vez que o ETL conferiu as fontes (UTC)
+  publicado_inpe: string | null // data informada pelo INPE
+  ano_desmatamento: number
+  ano_clima: number | null
+  com_dados: number[] // ids das localidades com desmatamento medido
+  mapa: { ano: number; estados: Record<string, number> } // sigla -> km²
+}

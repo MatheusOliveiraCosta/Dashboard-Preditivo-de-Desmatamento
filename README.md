@@ -10,22 +10,21 @@ Projeto desenvolvido na disciplina **Oficina de Integração**, da **UTFPR**, em
 
 **[Abrir EcoMonitor](https://ecomonitor-iota.vercel.app/)**
 
-> [!IMPORTANT]
-> ### ⚠️ Atenção: tempo de carregamento do EcoMonitor
->
-> O EcoMonitor está disponível publicamente pela Vercel, porém **os gráficos, indicadores, mapas e demais informações podem levar algum tempo para serem carregados**, principalmente no primeiro acesso ou após um período de inatividade.
->
-> Isso pode ocorrer devido ao tempo de resposta da infraestrutura de hospedagem, à inicialização do backend e às consultas ao banco de dados, que processa informações ambientais.
->
-> **Recomendamos aguardar o carregamento completo das informações antes de utilizar os filtros ou analisar os resultados.**
->
-> Caso os dados não apareçam, tente atualizar a página e aguardar novamente.
->
-> **Observação:** esse comportamento não significa necessariamente que os dados estejam incorretos ou indisponíveis.
-
-> **Observação sobre a publicação:** o frontend foi disponibilizado na Vercel por meio de um fork mantido por um integrante da equipe. Assim, mudanças na `main` deste repositório podem depender da sincronização do fork e de um novo deploy para aparecer no site. O processamento de dados e a hospedagem da API são independentes do deploy do frontend.
+> **Observação sobre a publicação:** o endereço acima é publicado a partir de um fork mantido por um integrante da equipe. As mudanças deste repositório só aparecem lá depois que o fork for sincronizado.
 
 ---
+
+## 📸 Telas
+
+![Visão Geral no computador: indicadores, histórico e mapa colorido por estado](docs/prints/visao-geral.png)
+
+![Correlação Climática no computador](docs/prints/correlacao-climatica.png)
+
+<p align="center">
+  <img src="docs/prints/celular-visao-geral.png" width="240" alt="Visão Geral no celular">
+  <img src="docs/prints/celular-menu.png" width="240" alt="Menu aberto no celular">
+  <img src="docs/prints/celular-correlacao.png" width="240" alt="Correlação Climática no celular">
+</p>
 
 ## ✨ Funcionalidades
 
@@ -86,9 +85,11 @@ Arquivos ambientais públicos
     Frontend Vue 3
 ```
 
-A **API é somente de leitura** e disponibiliza os dados já processados. O **ETL é executado sob demanda**, e não em tempo real ou a cada visita ao site. Por decisão da equipe, **não existe atualização automática das fontes ambientais** nesta versão.
+O **site publicado lê arquivos JSON prontos**, gerados pelo ETL com as mesmas funções da API. Por isso abre sem esperar servidor ou banco. A **API é somente de leitura** e continua disponível para desenvolvimento e para quem quiser consultar os dados.
 
-Detalhes do contrato de dados, das rotas e do processamento estão em [`docs/arquitetura-contrato-api.md`]## 📁 Estrutura do repositório
+Detalhes do contrato de dados, das rotas e do processamento estão em [`docs/arquitetura-contrato-api.md`](docs/arquitetura-contrato-api.md).
+
+## 📁 Estrutura do repositório
 
 ```text
 Dashboard-Preditivo-de-Desmatamento/
@@ -171,11 +172,11 @@ npm run dev
 No arquivo `ecomonitor-frontend/.env`, use:
 
 ```dotenv
+VITE_FONTE_DADOS=api
 VITE_API_URL=http://localhost:8000
-VITE_USE_MOCK=false
 ```
 
-`VITE_USE_MOCK=false` habilita o consumo da API. Para conferir a compilação do frontend, execute `npm run build` **dentro de `ecomonitor-frontend/`**.
+`VITE_FONTE_DADOS=api` faz as telas usarem a API local. Sem essa variável, o site lê os arquivos prontos de `public/dados` e não precisa de API nem de banco. Para conferir a compilação do frontend, execute `npm run build` **dentro de `ecomonitor-frontend/`**.
 
 > Caso o Docker não reconheça uma dependência recém-adicionada ao frontend, pode ser necessário reconstruir seu contêiner e renovar o volume de `node_modules`: `docker compose up -d --no-deps --build --force-recreate --renew-anon-volumes frontend` (na raiz do projeto).
 
@@ -187,7 +188,31 @@ VITE_USE_MOCK=false
 
 A disponibilidade de dados **não é idêntica para todas as localidades e anos**. Algumas análises climáticas podem conter somente um ano de observação; nesses casos, o painel deve apresentar valores absolutos, sem sugerir uma correlação temporal sustentada por vários anos.
 
-Não há atualização automática das fontes. Para atualizar o banco local, devem ser fornecidos novos arquivos válidos e executado novamente o ETL.
+### Atualização automática
+
+Toda segunda-feira o GitHub Actions roda [`atualizar-dados.yml`](.github/workflows/atualizar-dados.yml), que:
+
+1. baixa o PRODES (INPE) e, quando há um novo ano encerrado, o clima do INMET;
+2. confere os arquivos e para se algo estiver incompleto ou muito diferente do publicado;
+3. recalcula tudo em um banco temporário e grava os arquivos de `ecomonitor-frontend/public/dados`.
+
+Se uma etapa falhar, o site continua com os dados anteriores. O PRODES é divulgado **uma vez por ano**, então na maioria das semanas só muda a data da verificação. Para rodar na hora: aba **Actions → Atualizar dados → Run workflow**.
+
+Para rodar no computador, com o banco em execução: `python etl/atualizar.py`.
+
+### Testes
+
+O GitHub roda todos eles a cada pull request ([`testes.yml`](.github/workflows/testes.yml)).
+
+```bash
+# Dados e API (precisa de um PostgreSQL local; veja tests/conftest.py)
+pip install -r requirements-dev.txt
+python -m pytest
+
+# Telas, no celular e no computador (dentro de ecomonitor-frontend/)
+npx playwright install chromium   # só na primeira vez
+npm run build && npm run test:e2e
+```
 
 ### Reprocessar partes do ETL
 

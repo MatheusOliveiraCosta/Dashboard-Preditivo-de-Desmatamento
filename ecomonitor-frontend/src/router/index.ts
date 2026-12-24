@@ -10,8 +10,9 @@ declare module 'vue-router' {
   }
 }
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior: (_para, _de, salvo) => salvo ?? { top: 0 },
   routes: [
     {
       path: '/',
@@ -46,3 +47,10 @@ export default createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
+
+// Nome da tela na aba do navegador
+router.afterEach((para) => {
+  document.title = para.meta.titulo ? `${para.meta.titulo} · EcoMonitor` : 'EcoMonitor Brasil'
+})
+
+export default router

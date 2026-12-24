@@ -301,4 +301,29 @@ onBeforeUnmount(() => exportacao.limpar())
     padding: 24px;
   }
 }
+
+@media (max-width: 640px) {
+  .projecao {
+    gap: 24px;
+  }
+
+  .projecao__titulo {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .projecao__lide {
+    padding-right: 0;
+  }
+
+  .projecao__grafico {
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .projecao__canvas {
+    height: 320px;
+  }
+}
 </style>

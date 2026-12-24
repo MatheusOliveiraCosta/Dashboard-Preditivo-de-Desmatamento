@@ -282,4 +282,40 @@ async function verBiomas() {
   }
 }
 
+
+@media (max-width: 640px) {
+  .filtros__linha {
+    gap: 12px;
+  }
+
+  .filtros__espacial {
+    flex: 1 1 100%;
+    border-right: 0;
+  }
+
+  .filtros__select {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  /* 16px evita o zoom automático do iPhone ao tocar no campo */
+  .filtros__select select {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .filtros__select svg {
+    top: 14px;
+  }
+
+  .filtros__periodo {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .filtros__descricao {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
 </style>

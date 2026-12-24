@@ -1,9 +1,28 @@
-// Cliente HTTP mínimo. A URL base vem de VITE_API_URL (ver .env.example).
+// De onde vêm os dados (variável VITE_FONTE_DADOS):
+//   estatico (padrão)  arquivos prontos em public/dados, gerados pelo ETL toda semana
+//   api                API FastAPI em VITE_API_URL (desenvolvimento do backend)
+//   mock               JSON fictício de src/mocks
+type Fonte = 'estatico' | 'api' | 'mock'
+export const FONTE = (import.meta.env.VITE_FONTE_DADOS ?? 'estatico') as Fonte
+
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
-// Enquanto o backend não existe, as telas usam os JSON de src/mocks.
-// Para consumir a API real, defina VITE_USE_MOCK=false no .env.
-export const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK !== 'false'
+const SEM_DADOS: [trecho: string, mensagem: string][] = [
+  [
+    '/overview',
+    'Não foi possível encontrar dados de desmatamento para a localidade selecionada. Experimente outro estado ou bioma.',
+  ],
+  [
+    '/projection',
+    'Não há dados de desmatamento suficientes para projetar a tendência desta localidade. Experimente outro estado ou bioma.',
+  ],
+  ['/climate-correlation', 'Não existem dados climáticos suficientes para a localidade selecionada.'],
+]
+
+export function erroSemDados(caminho: string): Error {
+  const achado = SEM_DADOS.find(([trecho]) => caminho.includes(trecho))
+  return new Error(achado?.[1] ?? 'Os dados solicitados não foram encontrados.')
+}
 
 export async function apiGet<T>(path: string, params: Record<string, unknown> = {}): Promise<T> {
   const url = new URL(path, BASE_URL)
@@ -11,37 +30,9 @@ export async function apiGet<T>(path: string, params: Record<string, unknown> = 
     if (valor !== undefined && valor !== null) url.searchParams.set(chave, String(valor))
   }
   const resposta = await fetch(url)
-  
-if (!resposta.ok) {
-  if (resposta.status === 404) {
-    if (path.includes('/overview')) {
-      throw new Error(
-        'Não foi possível encontrar dados de desmatamento para ' +
-        'a localidade selecionada. Experimente outro estado ou bioma.'
-      )
-    }
-
-    if (path.includes('/projection')) {
-      throw new Error(
-        'Não há dados de desmatamento suficientes para projetar ' +
-        'a tendência desta localidade. Experimente outro estado ou bioma.'
-      )
-    }
-
-    if (path.includes('/climate-correlation')) {
-      throw new Error(
-        'Não existem dados climáticos suficientes para ' +
-        'a localidade selecionada.'
-      )
-    }
-
-    throw new Error('Os dados solicitados não foram encontrados.')
+  if (resposta.status === 404) throw erroSemDados(path)
+  if (!resposta.ok) {
+    throw new Error(`Não foi possível carregar os dados (HTTP ${resposta.status}).`)
   }
-
-  throw new Error(
-    `Não foi possível carregar os dados (HTTP ${resposta.status}).`
-  )
-}
-
   return (await resposta.json()) as T
 }

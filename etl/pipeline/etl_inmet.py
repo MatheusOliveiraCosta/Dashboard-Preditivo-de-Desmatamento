@@ -4,7 +4,7 @@ import zipfile
 import pandas as pd
 from psycopg2.extras import execute_values
 
-from . import config
+from . import clima_cache, config
 from .common import ler_tabela, lookup_localidades, normalizar
 
 HORAS_ANO = 8760
@@ -150,8 +150,13 @@ def _upsert(conn, df):
 
 
 def executar(conn):
-    est = _estacao_ano()
-    total = 0
+    total = clima_cache.carregar(conn)
+    try:
+        est = _estacao_ano()
+    except FileNotFoundError:
+        if not total:
+            raise
+        return total  # sem arquivos novos: fica o clima já calculado
 
     # Estados: média das estações da UF (precipitação = média dos totais anuais por estação)
     ufs = lookup_localidades(conn, "ESTADO")
