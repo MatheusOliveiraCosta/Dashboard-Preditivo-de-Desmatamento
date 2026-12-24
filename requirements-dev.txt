@@ -1,0 +1,5 @@
+# Tudo o que os testes precisam: pip install -r requirements-dev.txt
+-r backend/requirements.txt
+-r etl/requirements.txt
+pytest>=8
+httpx>=0.27

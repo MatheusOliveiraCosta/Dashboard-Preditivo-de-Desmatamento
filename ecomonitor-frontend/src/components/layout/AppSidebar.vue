@@ -4,6 +4,9 @@ import { RouterLink, useRouter } from 'vue-router'
 import AppIcon from '@/components/icons/AppIcon.vue'
 import LogoEcoMonitor from '@/components/icons/LogoEcoMonitor.vue'
 
+defineProps<{ aberto?: boolean }>()
+defineEmits<{ fechar: [] }>()
+
 const router = useRouter()
 
 // O menu é montado a partir das rotas filhas do layout (meta.titulo / meta.icone),
@@ -15,10 +18,13 @@ const itens = computed(() => {
 </script>
 
 <template>
-  <aside class="sidebar">
+  <aside id="menu-lateral" class="sidebar" :class="{ 'sidebar--aberto': aberto }">
     <div class="sidebar__marca">
       <LogoEcoMonitor />
       <span class="sidebar__nome">EcoMonitor</span>
+      <button type="button" class="sidebar__fechar" aria-label="Fechar menu" @click="$emit('fechar')">
+        <AppIcon name="close" :size="22" />
+      </button>
     </div>
 
     <nav aria-label="Navegação principal">
@@ -93,5 +99,50 @@ const itens = computed(() => {
   background: var(--color-nav-active);
   color: var(--color-primary);
   font-weight: 700;
+}
+
+.sidebar__fechar {
+  display: none;
+}
+
+/* No celular e no tablet o menu fica escondido e desliza sobre a tela */
+@media (max-width: 960px) {
+  .sidebar {
+    width: min(300px, 84vw);
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden; /* fora da tela, também fora da navegação por teclado */
+    transition:
+      transform 220ms ease,
+      visibility 220ms;
+    z-index: 40;
+  }
+
+  .sidebar--aberto {
+    transform: none;
+    visibility: visible;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar__marca {
+    padding-right: 0;
+  }
+
+  .sidebar__fechar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
 }
 </style>

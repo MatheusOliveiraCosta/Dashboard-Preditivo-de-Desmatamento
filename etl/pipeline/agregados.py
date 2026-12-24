@@ -60,7 +60,9 @@ def _clima(conn, brasil_id):
             (config.MIN_ESTADOS_BRASIL,),
         )
         linhas = cur.fetchall()
-        cur.execute("DELETE FROM dado_climatico WHERE localidade_id = %s", (brasil_id,))
+        # apaga só os anos recalculados: os outros podem ter vindo de clima_anual.csv
+        cur.execute("DELETE FROM dado_climatico WHERE localidade_id = %s AND ano = ANY(%s)",
+                    (brasil_id, [ano for ano, *_ in linhas]))
         for ano, temp, prec, _ in linhas:
             cur.execute(
                 "INSERT INTO dado_climatico (localidade_id, ano, temperatura_media_c, "

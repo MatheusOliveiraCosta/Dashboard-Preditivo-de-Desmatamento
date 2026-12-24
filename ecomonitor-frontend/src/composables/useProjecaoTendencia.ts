@@ -12,15 +12,21 @@ export function useProjecaoTendencia() {
   const erro = ref<string | null>(null)
   const tipoVisao = ref<TipoVisao>('geral')
 
+  let idRequisicao = 0
+
   async function carregar() {
+    const idAtual = ++idRequisicao
     carregando.value = true
     erro.value = null
     try {
-      dados.value = await getProjecao({ localidade: filtros.localidadeId })
+      const resposta = await getProjecao({ localidade: filtros.localidadeId })
+      if (idAtual === idRequisicao) dados.value = resposta
     } catch (e) {
+      if (idAtual !== idRequisicao) return
+      dados.value = null // não mostra a projeção da localidade anterior
       erro.value = e instanceof Error ? e.message : 'Não foi possível carregar os dados.'
     } finally {
-      carregando.value = false
+      if (idAtual === idRequisicao) carregando.value = false
     }
   }
 

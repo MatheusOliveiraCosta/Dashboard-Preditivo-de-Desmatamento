@@ -6,6 +6,9 @@ import { useExportacaoStore } from '@/stores/exportacao'
 import { useFiltrosStore } from '@/stores/filtros'
 import { baixarCsv } from '@/utils/exportCsv'
 
+defineProps<{ menuAberto?: boolean }>()
+defineEmits<{ abrirMenu: [] }>()
+
 const exportacao = useExportacaoStore()
 const filtros = useFiltrosStore()
 const { todas } = useLocalidades()
@@ -22,9 +25,20 @@ function exportar() {
 
 <template>
   <header class="header">
+    <button
+      type="button"
+      class="header__menu"
+      aria-label="Abrir menu"
+      aria-controls="menu-lateral"
+      :aria-expanded="menuAberto"
+      @click="$emit('abrirMenu')"
+    >
+      <AppIcon name="menu" :size="24" />
+    </button>
+
     <p class="header__contexto">
-      <span>Monitoramento de Deflorestação</span>
-      <AppIcon name="chevron-right" :size="12" />
+      <span class="header__secao">Monitoramento do Desmatamento</span>
+      <AppIcon class="header__secao" name="chevron-right" :size="12" />
       <span>{{ localidadeAtiva }}</span>
     </p>
 
@@ -34,10 +48,12 @@ function exportar() {
         type="button"
         class="header__exportar"
         :disabled="!exportacao.disponivel"
+        aria-label="Exportar Dados CSV"
         @click="exportar"
       >
         <AppIcon name="download" :size="16" />
-        Exportar Dados CSV
+        <span class="header__exportar-longo">Exportar Dados CSV</span>
+        <span class="header__exportar-curto" aria-hidden="true">CSV</span>
       </button>
     </div>
   </header>
@@ -102,5 +118,60 @@ function exportar() {
 .header__exportar:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.header__menu,
+.header__exportar-curto {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .header {
+    left: 0;
+    padding: 0 16px 0 8px;
+    gap: 8px;
+  }
+
+  .header__menu {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-primary);
+  }
+
+  .header__contexto {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header__divisor {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .header__secao,
+  .header__exportar-longo {
+    display: none;
+  }
+
+  .header__contexto {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .header__exportar-curto {
+    display: inline;
+  }
+
+  .header__exportar {
+    min-height: 44px;
+  }
 }
 </style>

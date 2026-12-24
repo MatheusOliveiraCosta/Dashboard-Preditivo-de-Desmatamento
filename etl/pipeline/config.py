@@ -23,9 +23,9 @@ INMET_ESTACOES_BIOMA = INMET_DIR / "estacoes_bioma.csv"
 # Primeiro ano carregado no banco
 ANO_MIN = 2004
 
-# Último ano carregado. O ano PRODES corrente ainda é parcial (a taxa só é
-# consolidada meses depois), então fica de fora para não distorcer o modelo.
-ANO_MAX = 2025
+# Último ano carregado. None = o último ano em que TODOS os biomas já têm dado (o ano
+# corrente sai aos poucos e distorceria o total do Brasil e o modelo). Ver common.ano_max().
+ANO_MAX = None
 
 # Unidade dos valores do arquivo do MapBiomas: "ha" ou "km2"
 MAPBIOMAS_UNIDADE = "ha"
@@ -41,6 +41,7 @@ CLIMA_COBERTURA_MIN = 0.8
 # Brasil, projeção e textos de insight
 # ---------------------------------------------------------------------------
 PROCESSED_DIR = DATA_DIR / "processed"
+CLIMA_CACHE = PROCESSED_DIR / "clima_anual.csv"
 
 # O "Brasil" do clima é a média dos estados; só vale no ano com pelo menos este
 # número de estados com dado (nos anos iniciais o INMET tem poucas estações).

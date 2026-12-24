@@ -183,12 +183,13 @@ function montarOpcoes(): ChartOptions<'line'> {
         ticks: {
           autoSkip: false,
           maxRotation: 0,
-          font: { family: 'Inter, system-ui, sans-serif', size: 14 },
+          font: { family: 'Inter, system-ui, sans-serif', size: 13 },
           // o ano base fica destacado em verde escuro
           color: (c: { index: number }) => (c.index === indiceBase.value ? COR_LINHA : '#111412'),
-          // anos observados: todos; anos projetados: um a cada 2
+          // anos observados: todos; projetados (ou tela estreita): um a cada 2
           callback(_valor: string | number, indice: number) {
-            if (indice <= indiceBase.value) return anos.value[indice]
+            const estreito = (canvas.value?.parentElement?.clientWidth ?? 600) < 480
+            if (indice <= indiceBase.value && !estreito) return anos.value[indice]
             const ano = anos.value[indice]
             return ano !== undefined && ano % 2 === 0 ? ano : ''
           },

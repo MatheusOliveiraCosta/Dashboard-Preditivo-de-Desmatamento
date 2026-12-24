@@ -91,21 +91,30 @@ onBeforeUnmount(() => {
     <p v-if="erro" class="visao-geral__erro" role="alert">{{ erro }}</p>
 
     <section class="visao-geral__kpis" aria-label="Indicadores" :aria-busy="carregando">
-      <KpiCard :titulo="`Taxa (${kpi?.ano_referencia ?? '—'})`" icone="tree" brilho="verde">
+      <KpiCard :titulo="`Taxa (${kpi?.ano_referencia ?? '—'})`" icone="tree" brilho="verde" :carregando="carregando">
         <span>{{ kpi ? numero.format(kpi.area_desmatada_km2) : '—' }}</span>
         <span class="visao-geral__unidade">km²</span>
       </KpiCard>
 
-      <KpiCard titulo="Bioma crítico" icone="mountain" brilho="marrom">
+      <KpiCard titulo="Bioma crítico" icone="mountain" brilho="marrom" :carregando="carregando">
         <span>{{ dados?.bioma_critico ?? '—' }}</span>
       </KpiCard>
 
-      <KpiCard titulo="Tendência interanual" icone="trending-down" brilho="verde-forte">
+      <KpiCard
+        titulo="Tendência interanual"
+        :icone="tendenciaCrescente ? 'trending-up' : 'trending-down'"
+        brilho="verde-forte"
+        :carregando="carregando"
+      >
         <span
           class="visao-geral__tendencia"
           :class="{ 'visao-geral__tendencia--alta': tendenciaCrescente }"
         >
-          <AppIcon :name="tendenciaCrescente ? 'trending-up' : 'trending-down'" :size="28" />
+          <AppIcon
+            v-if="kpi?.variacao_percentual != null"
+            :name="tendenciaCrescente ? 'trending-up' : 'trending-down'"
+            :size="28"
+          />
           {{
             kpi?.variacao_percentual != null
               ? `${percentual.format(kpi.variacao_percentual)}%`
@@ -137,8 +146,8 @@ onBeforeUnmount(() => {
         :carregando="carregando"
       />
       <InsightCard
-      titulo="Análise de Redução"
-      :texto="dados?.insight ?? ''"
+        titulo="Análise do período"
+        :texto="dados?.insight ?? ''"
       />
     </section>
   </div>
@@ -193,7 +202,6 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
-  margin-bottom: 56px; /* 24 + 56 = 80px entre os cards e os filtros, como no Figma */
 }
 
 .visao-geral__unidade {
@@ -216,9 +224,9 @@ onBeforeUnmount(() => {
 
 .visao-geral__detalhes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 24px;
-  margin-top: 56px;
+  align-items: start;
 }
 
 .visao-geral__erro {
@@ -306,6 +314,12 @@ onBeforeUnmount(() => {
 
 /* Responsividade */
 @media (max-width: 640px) {
+  .visao-geral,
+  .visao-geral__kpis,
+  .visao-geral__detalhes {
+    gap: 16px;
+  }
+
   .visao-geral__zoom {
     width: 96vw;
     padding: 16px;

@@ -115,7 +115,8 @@ function criar() {
             // com muitos anos mostra um rótulo a cada 4 e o último; com poucos, todos
             callback(_valor, indice) {
               const total = props.serie.length
-              if (total <= 6 || indice % 4 === 0 || indice === total - 1) {
+              // (sem o de 4 em 4 que ficaria colado no último)
+              if (total <= 6 || indice === total - 1 || (indice % 4 === 0 && indice < total - 2)) {
                 return props.serie[indice]?.ano
               }
               return ''
