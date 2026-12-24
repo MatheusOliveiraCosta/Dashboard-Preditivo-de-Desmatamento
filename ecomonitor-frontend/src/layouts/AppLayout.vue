@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppRodape from '@/components/layout/AppRodape.vue'
@@ -12,31 +12,12 @@ const telaCheia = useTelaCheia()
 const larguraTotal = computed(() => route.meta.larguraTotal === true)
 // Em tela cheia, o Modo Apresentação fica sem menu lateral e sem cabeçalho (RF20).
 const semMenus = computed(() => larguraTotal.value && telaCheia.ativa.value)
-
-// Menu do celular: fecha ao trocar de tela, com Esc ou tocando fora.
-const menuAberto = ref(false)
-watch(() => route.path, () => (menuAberto.value = false))
-watch(menuAberto, (aberto) => (document.body.style.overflow = aberto ? 'hidden' : ''))
-
-const telaLarga = window.matchMedia('(min-width: 961px)')
-const fecharMenu = () => (menuAberto.value = false)
-const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && fecharMenu()
-onMounted(() => {
-  window.addEventListener('keydown', aoTeclar)
-  telaLarga.addEventListener('change', fecharMenu) // ex.: girar o tablet
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', aoTeclar)
-  telaLarga.removeEventListener('change', fecharMenu)
-  document.body.style.overflow = ''
-})
 </script>
 
 <template>
   <div class="layout">
-    <AppSidebar v-if="!semMenus" :aberto="menuAberto" @fechar="fecharMenu" />
-    <div v-if="menuAberto" class="layout__fundo" @click="fecharMenu" />
-    <AppHeader v-if="!semMenus" :menu-aberto="menuAberto" @abrir-menu="menuAberto = true" />
+    <AppSidebar v-if="!semMenus" />
+    <AppHeader v-if="!semMenus" />
     <main
       class="layout__conteudo"
       :class="{ 'layout__conteudo--total': larguraTotal, 'layout__conteudo--sem-menus': semMenus }"
@@ -84,40 +65,26 @@ onBeforeUnmount(() => {
   padding: 0;
 }
 
-.layout__fundo {
-  position: fixed;
-  inset: 0;
-  background: rgba(13, 30, 18, 0.45);
-  z-index: 30;
-}
-
 .layout__rodape--total {
   margin: 0;
   padding: 16px 48px 24px;
 }
 
-@media (max-width: 960px) {
-  .layout__conteudo {
-    margin-left: 0;
-    padding: calc(var(--header-height) + 24px) 24px 32px;
-  }
-
-  .layout__conteudo--total {
-    padding: var(--header-height) 0 0;
-  }
-
-  .layout__conteudo--sem-menus {
-    padding: 0;
+@media (max-width: 980px) {
+  .layout__conteudo:not(.layout__conteudo--total) {
+    padding-right: 32px;
+    padding-left: 32px;
   }
 }
 
-@media (max-width: 640px) {
+/* No celular o menu fica embaixo: o fim da página precisa de espaço para não ficar atrás dele */
+@media (max-width: 760px) {
   .layout__conteudo:not(.layout__conteudo--total) {
-    padding: calc(var(--header-height) + 16px) 16px 24px;
+    padding: calc(var(--header-height) + 16px) 16px calc(var(--barra-inferior) + 16px);
   }
 
   .layout__rodape--total {
-    padding: 16px;
+    padding: 16px 16px calc(var(--barra-inferior) + 16px);
   }
 }
 </style>

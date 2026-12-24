@@ -56,19 +56,21 @@ test('correlação com poucos anos avisa que é cedo para concluir', async ({ pa
   await expect(page.getByRole('note')).toContainText('poucos anos')
 })
 
-test('menu do celular abre, navega e fecha', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'no computador o menu fica sempre visível')
+test('menu leva a todas as telas', async ({ page, isMobile }) => {
   await page.goto('/')
   const menu = page.getByRole('navigation', { name: 'Navegação principal' })
-  await expect(menu).toBeHidden()
+  for (const { rota, nome } of [...TELAS.slice(1), TELAS[0]!]) {
+    await menu.getByRole('link', { name: nome }).click()
+    await expect(page).toHaveURL(new RegExp(`${rota}$`))
+  }
+  if (!isMobile) return
 
-  await page.getByRole('button', { name: 'Abrir menu' }).click()
-  await menu.getByRole('link', { name: 'Projeção de Tendência' }).click()
-  await expect(page).toHaveURL(/projecao-tendencia/)
-  await expect(menu).toBeHidden()
-
-  await page.getByRole('button', { name: 'Abrir menu' }).click()
-  await expect(menu).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(menu).toBeHidden()
+  // No celular a barra fica embaixo e não pode cobrir o fim da página.
+  await page.goto('/')
+  await expect(page.locator('.kpi__valor').first()).toBeVisible()
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  const barra = (await page.locator('.sidebar').boundingBox())!
+  const rodape = (await page.locator('.rodape').boundingBox())!
+  expect(barra.y + barra.height).toBeCloseTo(page.viewportSize()!.height, 0)
+  expect(rodape.y + rodape.height).toBeLessThanOrEqual(barra.y)
 })
