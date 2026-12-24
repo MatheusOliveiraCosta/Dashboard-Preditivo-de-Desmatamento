@@ -7,6 +7,7 @@ withDefaults(
     icone: IconName
     // cor do brilho decorativo no canto superior direito do card
     brilho?: 'verde' | 'marrom' | 'verde-forte'
+    carregando?: boolean
   }>(),
   { brilho: 'verde' },
 )
@@ -19,7 +20,8 @@ withDefaults(
       <AppIcon :name="icone" :size="20" />
       <h3 class="kpi__titulo">{{ titulo }}</h3>
     </header>
-    <div class="kpi__valor">
+    <span v-if="carregando" class="esqueleto kpi__esqueleto" aria-hidden="true" />
+    <div v-else class="kpi__valor">
       <slot />
     </div>
   </article>
@@ -29,7 +31,7 @@ withDefaults(
 .kpi {
   position: relative;
   overflow: hidden;
-  flex: 1 1 240px;
+  flex: 1 1 210px;
   min-width: 0;
   padding: 24px;
   display: flex;
@@ -80,6 +82,11 @@ withDefaults(
   text-transform: uppercase;
 }
 
+.kpi__esqueleto {
+  width: 60%;
+  height: 36px;
+}
+
 .kpi__valor {
   position: relative;
   display: flex;
@@ -90,5 +97,15 @@ withDefaults(
   font-weight: 700;
   line-height: 36px;
   letter-spacing: -1.08px;
+}
+
+@media (max-width: 640px) {
+  .kpi {
+    padding: 16px;
+  }
+
+  .kpi__valor {
+    font-size: 30px;
+  }
 }
 </style>

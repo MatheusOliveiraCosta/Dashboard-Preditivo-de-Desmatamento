@@ -102,6 +102,18 @@ def lookup_localidades(conn, tipo):
     return mapa
 
 
+def ano_max():
+    """Último ano a carregar: config.ANO_MAX ou o último com dado em todos os biomas."""
+    if config.ANO_MAX is not None:
+        return config.ANO_MAX
+    try:
+        df = para_longo(ler_tabela(config.PRODES_BIOMAS))
+    except FileNotFoundError:
+        return 9999
+    por_ano = df.groupby(df["ano"].astype(int))["local"].nunique()
+    return int(por_ano[por_ano == por_ano.max()].index.max())
+
+
 def carregar_desmatamento(conn, caminho, tipo, fonte, fator=1.0):
     try:
         resolver_arquivo(caminho)
@@ -111,7 +123,7 @@ def carregar_desmatamento(conn, caminho, tipo, fonte, fator=1.0):
 
     df = para_longo(ler_tabela(caminho))
     df["ano"] = df["ano"].astype(int)
-    df = df[(df["ano"] >= config.ANO_MIN) & (df["ano"] <= config.ANO_MAX)]
+    df = df[(df["ano"] >= config.ANO_MIN) & (df["ano"] <= ano_max())]
 
     lookup = lookup_localidades(conn, tipo)
     df["localidade_id"] = df["local"].map(lambda x: lookup.get(normalizar(x)))

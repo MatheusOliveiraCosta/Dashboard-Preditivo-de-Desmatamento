@@ -35,19 +35,8 @@ def atualizar_status(conn, sucesso):
         )
 
 
-def main():
-    parser = argparse.ArgumentParser(description="ETL EcoMonitor")
-    parser.add_argument("--fontes", default=",".join(ETAPAS),
-                        help="lista separada por vírgula: " + ",".join(ETAPAS))
-    parser.add_argument("--sem-llm", action="store_true",
-                        help="gera os insights só com templates, sem chamar o Gemini")
-    args = parser.parse_args()
-    config.USAR_LLM = not args.sem_llm
-    fontes = [f.strip() for f in args.fontes.split(",") if f.strip()]
-    invalidas = [f for f in fontes if f not in ETAPAS]
-    if invalidas:
-        parser.error(f"fontes inválidas: {invalidas}")
-
+def rodar(fontes):
+    """Roda as etapas em ordem. Devolve True se todas deram certo."""
     conn = conectar()
     ok = True
     etapas = [("localidades", seed_localidades.executar)] + [(f, ETAPAS[f]) for f in fontes]
@@ -65,7 +54,22 @@ def main():
     atualizar_status(conn, ok)
     conn.commit()
     conn.close()
-    sys.exit(0 if ok else 1)
+    return ok
+
+
+def main():
+    parser = argparse.ArgumentParser(description="ETL EcoMonitor")
+    parser.add_argument("--fontes", default=",".join(ETAPAS),
+                        help="lista separada por vírgula: " + ",".join(ETAPAS))
+    parser.add_argument("--sem-llm", action="store_true",
+                        help="gera os insights só com templates, sem chamar o Gemini")
+    args = parser.parse_args()
+    config.USAR_LLM = not args.sem_llm
+    fontes = [f.strip() for f in args.fontes.split(",") if f.strip()]
+    invalidas = [f for f in fontes if f not in ETAPAS]
+    if invalidas:
+        parser.error(f"fontes inválidas: {invalidas}")
+    sys.exit(0 if rodar(fontes) else 1)
 
 
 if __name__ == "__main__":

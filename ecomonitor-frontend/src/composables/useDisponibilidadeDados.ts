@@ -1,11 +1,14 @@
+import { FONTE } from '@/api/client'
+import { lerResumo } from '@/api/estatico'
 import { getOverview } from '@/api/overview'
 
-// Diz se uma localidade tem dados de desmatamento, consultando a mesma rota da Visão
-// Geral (a API responde 404 quando não há dados). O resultado fica guardado para não
-// repetir a consulta a cada troca de filtro.
+// Diz se uma localidade tem dados de desmatamento. No modo estático a lista já vem pronta;
+// na API, consulta a mesma rota da Visão Geral (404 = sem dados).
 const cache = new Map<number, Promise<boolean>>()
 
-export function temDadosDeDesmatamento(localidadeId: number): Promise<boolean> {
+export async function temDadosDeDesmatamento(localidadeId: number): Promise<boolean> {
+  if (FONTE === 'estatico') return (await lerResumo()).com_dados.includes(localidadeId)
+
   let resultado = cache.get(localidadeId)
   if (!resultado) {
     resultado = getOverview({ localidade: localidadeId })

@@ -5,6 +5,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue'
 
 import { useFiltrosStore } from '@/stores/filtros'
 import { useLocalidades } from '@/composables/useLocalidades'
+import { useResumo } from '@/composables/useResumo'
 import {
   carregarMapaBrasil,
   type EstadoSvg,
@@ -48,6 +49,47 @@ const estadoSelecionado = computed(() =>
     : null
 )
 
+// Cor pela área desmatada no último ano. Estado sem taxa anual do PRODES fica cinza.
+const FAIXAS = [
+  { ate: 100, cor: '#fbe3c6', rotulo: 'até 100' },
+  { ate: 250, cor: '#f5bb80', rotulo: '100 a 250' },
+  { ate: 500, cor: '#e88b48', rotulo: '250 a 500' },
+  { ate: 1500, cor: '#c4571f', rotulo: '500 a 1.500' },
+  { ate: Infinity, cor: '#86300f', rotulo: 'mais de 1.500' },
+]
+const SEM_DADO = '#d9e0d6'
+
+const resumo = useResumo()
+const mapa = computed(() => resumo.value?.mapa ?? null)
+
+const area = (sigla: string) => mapa.value?.estados[sigla]
+
+function cor(sigla: string) {
+  const valor = area(sigla)
+  if (valor === undefined) return SEM_DADO
+  return FAIXAS.find((f) => valor <= f.ate)!.cor
+}
+
+function dica(sigla: string) {
+  const nome = todas.value.find((l) => l.sigla_uf === sigla)?.nome ?? sigla
+  const valor = area(sigla)
+  return valor === undefined ? `${nome}: sem dado` : `${nome}: ${formatador.format(valor)} km²`
+}
+
+// O estado escolhido é desenhado por último para o contorno não ficar escondido.
+const estadosOrdenados = computed(() =>
+  [...estados.value].sort(
+    (a, b) => Number(a.sigla === estadoSelecionado.value) - Number(b.sigla === estadoSelecionado.value),
+  ),
+)
+
+// Tocar em um estado com dado filtra por ele; tocar de novo volta para o Brasil.
+function escolher(sigla: string) {
+  if (area(sigla) === undefined) return
+  const id = todas.value.find((l) => l.sigla_uf === sigla)?.id ?? null
+  filtros.selecionarEstado(filtros.estadoId === id ? null : id)
+}
+
 const formatador = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 })
@@ -88,21 +130,30 @@ onMounted(async () => {
       <title>Localidade: {{ nomeLocalidade }}</title>
 
       <path
-        v-for="estado in estados"
+        v-for="estado in estadosOrdenados"
         :key="estado.sigla"
         :d="estado.caminho"
-        :fill="
-          estado.sigla === estadoSelecionado
-            ? '#e58a24'
-            : '#315a3b'
-        "
-        stroke="#d8e5d6"
-        stroke-width="1"
+        :fill="cor(estado.sigla)"
         class="mapa__estado"
+        :class="{
+          'mapa__estado--com-dado': area(estado.sigla) !== undefined,
+          'mapa__estado--ativo': estado.sigla === estadoSelecionado,
+        }"
+        @click="escolher(estado.sigla)"
       >
-        <title>{{ estado.sigla }}</title>
+        <title>{{ dica(estado.sigla) }}</title>
       </path>
     </svg>
+
+    <div v-if="mapa" class="mapa__legenda">
+      <strong>km² em {{ mapa.ano }}</strong>
+      <ul>
+        <li v-for="faixa in FAIXAS" :key="faixa.rotulo">
+          <span :style="{ background: faixa.cor }" aria-hidden="true" />{{ faixa.rotulo }}
+        </li>
+        <li><span :style="{ background: SEM_DADO }" aria-hidden="true" />sem dado</li>
+      </ul>
+    </div>
 
     <figcaption class="mapa__informacoes">
       <strong>{{ nomeLocalidade }}</strong>
@@ -125,11 +176,11 @@ onMounted(async () => {
 
     <p class="mapa__nota">
       <template v-if="localidade?.tipo === 'BIOMA'">
-        O contorno deste bioma ainda não está disponível.
+        O mapa mostra estados; o contorno deste bioma ainda não está disponível.
       </template>
       <template v-else>
-        A cor destaca a localidade analisada, não
-        as áreas exatas de desmatamento.
+        Toque em um estado colorido para filtrar. O INPE publica a taxa anual por
+        estado só para a Amazônia Legal.
       </template>
       Fonte cartográfica: IBGE.
     </p>
@@ -173,7 +224,49 @@ onMounted(async () => {
 }
 
 .mapa__estado {
+  stroke: #ffffff;
+  stroke-width: 1;
+  stroke-linejoin: round;
   transition: fill 300ms ease;
+}
+
+.mapa__estado--com-dado {
+  cursor: pointer;
+}
+
+.mapa__estado--com-dado:hover {
+  filter: brightness(0.92);
+}
+
+.mapa__estado--ativo {
+  stroke: var(--color-primary);
+  stroke-width: 3;
+}
+
+.mapa__legenda {
+  font-size: 12px;
+  color: #42493e;
+}
+
+.mapa__legenda ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mapa__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mapa__legenda li span {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
 }
 
 .mapa__informacoes {

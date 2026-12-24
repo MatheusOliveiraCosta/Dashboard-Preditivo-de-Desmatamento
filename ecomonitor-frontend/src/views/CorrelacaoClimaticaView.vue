@@ -277,7 +277,6 @@ async function baixarRelatorioClimatico() {
           <span class="correlacao__periodo-rotulo">Período</span>
           <strong class="correlacao__periodo-valor">{{ periodo }}</strong>
         </div>
-        <!-- Sem requisito definido para este botão (ver LEIA-ME): fica desabilitado por enquanto. -->
         <button
           type="button"
           class="correlacao__relatorio"
@@ -373,11 +372,6 @@ async function baixarRelatorioClimatico() {
         </section>
 
         <section class="correlacao__indicadores" aria-label="Indicadores do período">
-          
-        <section
-          class="correlacao__indicadores"
-          aria-label="Indicadores do período"
-        >
           <IndicadorCard
             titulo="Supressão"
             icone="tree"
@@ -412,8 +406,6 @@ async function baixarRelatorioClimatico() {
             cor-valor="#1e3b1a"
             cor-brilho="rgba(30, 59, 26, 0.1)"
           />
-        </section>
-
         </section>
       </div>
 
@@ -662,6 +654,69 @@ async function baixarRelatorioClimatico() {
   .correlacao__principal,
   .correlacao__lateral {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .correlacao {
+    gap: 24px;
+  }
+
+  .correlacao__titulos {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+
+  .correlacao__titulo {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.5px;
+  }
+
+  .correlacao__lide {
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .correlacao__acoes {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .correlacao__relatorio {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* a legenda sai de cima do gráfico e ocupa a própria linha */
+  .correlacao__grafico {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .correlacao__legenda {
+    position: static;
+    max-width: none;
+    padding-right: 48px;
+  }
+
+  .correlacao__exportar-png {
+    left: auto;
+    right: 16px;
+  }
+
+  .correlacao__canvas {
+    height: 340px;
+  }
+
+  .correlacao__barras {
+    padding: 0;
+  }
+
+  .correlacao__indicadores {
+    gap: 12px;
   }
 }
 </style>

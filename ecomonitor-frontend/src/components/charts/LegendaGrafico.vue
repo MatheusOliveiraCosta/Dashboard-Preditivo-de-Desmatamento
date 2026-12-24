@@ -91,4 +91,11 @@ withDefaults(defineProps<{ itens: ItemLegenda[]; variante?: 'flutuante' | 'plana
   height: 16px;
   border-radius: 2px;
 }
+
+@media (max-width: 640px) {
+  .legenda__item {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
 </style>

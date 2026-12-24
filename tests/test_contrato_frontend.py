@@ -1,5 +1,5 @@
 """Garante que a API devolve a MESMA estrutura dos mocks do frontend (ecomonitor-frontend/src/mocks),
-isto é, que o frontend funciona trocando VITE_USE_MOCK=false sem ajustes."""
+isto é, que o frontend funciona trocando VITE_FONTE_DADOS=api sem ajustes."""
 import json
 
 import pytest

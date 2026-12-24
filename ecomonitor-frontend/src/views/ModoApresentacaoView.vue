@@ -538,4 +538,41 @@ onBeforeUnmount(() => {
     padding: 24px 16px 16px;
   }
 }
+
+@media (max-width: 640px) {
+  .apresentacao__titulo {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .apresentacao__separador {
+    margin: 20px 0 16px;
+  }
+
+  .apresentacao__grafico {
+    border-radius: var(--radius-lg);
+  }
+
+  .apresentacao__metrica {
+    padding: 16px;
+  }
+
+  .apresentacao__metrica-divisor {
+    display: none;
+  }
+
+  .apresentacao__metrica-valor {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  .apresentacao__canvas {
+    height: 300px;
+  }
+
+  .apresentacao__status {
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+}
 </style>

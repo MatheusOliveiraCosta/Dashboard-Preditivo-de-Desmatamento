@@ -21,20 +21,17 @@ export const FATORES_INFLUENCIA: FatorInfluencia[] = [
     descricao:
       'A quantidade de vegetação nativa que ainda existe na região influencia o ritmo e o impacto de novas perdas.',
     icone: 'tree',
-    imagem: '/img/fatores/fator-1.jpg',
   },
   {
     titulo: 'Anomalias Climáticas',
     descricao:
       'Secas e temperaturas acima da média deixam a floresta mais vulnerável, principalmente ao fogo.',
     icone: 'wind',
-    imagem: '/img/fatores/fator-2.jpg',
   },
   {
     titulo: 'Pressão Antrópica',
     descricao:
       'A expansão da agropecuária e de áreas ocupadas é uma das principais causas diretas do desmatamento.',
     icone: 'shield',
-    imagem: '/img/fatores/fator-3.jpg',
   },
 ]
