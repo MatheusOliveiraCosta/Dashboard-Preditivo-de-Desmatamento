@@ -58,12 +58,12 @@ def nomes_dos_estados(loinames):
 
 
 def valores_por_ano(dados, id_uf, nomes):
-    """{(ano, estado): km²}. Mapeamento bienal é dividido igualmente entre os dois anos."""
+    """{(ano, estado): km²}. Mapeamento de vários anos (2 ou, até 2004, 4) é dividido igualmente."""
     saida = {}
     for periodo in dados["periods"]:
         inicio, fim = periodo["startDate"]["year"], periodo["endDate"]["year"]
         n_anos = fim - inicio
-        if not 1 <= n_anos <= 2:  # acumulado histórico ("até 2000"), não é taxa anual
+        if not 1 <= n_anos <= 4:  # acumulado desde 1500 ("até 2000"), não é taxa anual
             continue
         for item in periodo["features"]:
             if item["loi"] != id_uf or item["loiname"] not in nomes:
@@ -132,13 +132,13 @@ def conferir(novo, antigo, esperados, rotulo):
         raise DadosInvalidos(f"{rotulo}: há área negativa.")
     if not antigo:
         return
-    faltando = sorted(k for k in antigo if k not in novo and k[0] >= 2008)
+    faltando = sorted(k for k in antigo if k not in novo)
     if faltando:
         raise DadosInvalidos(f"{rotulo}: sumiram dados que já existiam, ex.: {faltando[:3]}.")
     ultimo = max(ano for ano, _ in antigo)
     for (ano, nome), valor in antigo.items():
         # o ano mais recente ainda é preliminar e pode mudar bastante
-        if ano < 2008 or ano >= ultimo or valor < 50:
+        if ano >= ultimo or valor < 50:
             continue
         mudanca = abs(novo[ano, nome] - valor) / valor
         if mudanca > MUDANCA_MAXIMA:

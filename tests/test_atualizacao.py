@@ -33,17 +33,24 @@ def test_periodo_de_dois_anos_e_dividido():
     assert v == {(2007, "Pará"): pytest.approx(6351.455), (2008, "Pará"): pytest.approx(6351.455)}
 
 
+def test_bloco_de_2001_a_2004_e_dividido_por_quatro():
+    # Pantanal: um valor único para 2000-2004; o projeto usa 1.000,06 km² em cada ano
+    v = ler({"periods": [periodo(2000, 2004, (1, 10, 4000.24))]})
+    assert v == {(ano, "Pará"): pytest.approx(1000.06) for ano in range(2001, 2005)}
+
+
 def test_acumulado_historico_e_ignorado():
     assert ler({"periods": [periodo(1500, 2007, (1, 10, 657824.2))]}) == {}
 
 
 def base():
-    return {(a, b): 1000.0 for a in range(2020, 2026) for b in ("Pará", "Acre")}
+    return {(a, b): 1000.0 for a in (2004, *range(2020, 2026)) for b in ("Pará", "Acre")}
 
 
 @pytest.mark.parametrize("mudar, mensagem", [
     (lambda d: [d.pop(k) for k in list(d) if k[1] == "Acre"], "esperava 2"),
     (lambda d: d.pop((2022, "Pará")), "sumiram"),
+    (lambda d: d.pop((2004, "Pará")), "sumiram"),
     (lambda d: d.update({(2022, "Pará"): 1300.0}), "mudou 30%"),
     (lambda d: d.update({(2022, "Pará"): -1.0}), "negativa"),
 ])
@@ -135,7 +142,9 @@ def test_arquivos_do_site_iguais_a_api(cliente, tmp_path):  # noqa: F811
         return d
 
     pa = id_de(cliente, nome="Pará")
-    assert arquivo("localidades") == api("localidades")
+    assert sorted(arquivo("localidades"), key=lambda l: l["id"]) == sorted(api("localidades"), key=lambda l: l["id"])
+    nomes = [l["nome"] for l in arquivo("localidades")]
+    assert nomes[0] == "Brasil" and nomes.index("Pará") < nomes.index("Paraíba") < nomes.index("Paraná")
     assert arquivo("brasil")["overview"] == api("overview")
     assert arquivo("brasil")["projecao"] == api("projection")["geral"]
     assert arquivo(pa)["overview"] == api(f"overview?localidade={pa}")
