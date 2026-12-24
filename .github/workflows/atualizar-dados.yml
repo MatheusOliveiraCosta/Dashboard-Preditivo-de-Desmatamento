@@ -9,12 +9,15 @@ on:
       clima_desde:
         description: "Primeiro ano de clima (INMET)"
         default: "2021"
+  # Pull request que mexe na atualização: roda tudo de verdade, mas não publica.
+  pull_request:
+    paths: ["etl/**", ".github/workflows/atualizar-dados.yml"]
 
 permissions:
   contents: write
 
 concurrency:
-  group: atualizar-dados
+  group: atualizar-dados-${{ github.ref }}
 
 jobs:
   atualizar:
@@ -46,7 +49,10 @@ jobs:
         env:
           CLIMA_DESDE: ${{ inputs.clima_desde || '2021' }}
         run: python etl/atualizar.py --clima-desde "$CLIMA_DESDE"
+      - name: Mostrar o que mudou
+        run: git status --short && cat ecomonitor-frontend/public/dados/resumo.json
       - name: Publicar
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
