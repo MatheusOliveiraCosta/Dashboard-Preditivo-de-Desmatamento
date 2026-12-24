@@ -75,7 +75,9 @@ Arquivos ambientais públicos
 
 O **site publicado lê arquivos JSON prontos**, gerados pelo ETL com as mesmas funções da API. Por isso abre sem esperar servidor ou banco. A **API é somente de leitura** e continua disponível para desenvolvimento e para quem quiser consultar os dados.
 
-Detalhes do contrato de dados, das rotas e do processamento estão em [`docs/arquitetura-contrato-api.md`]## 📁 Estrutura do repositório
+Detalhes do contrato de dados, das rotas e do processamento estão em [`docs/arquitetura-contrato-api.md`](docs/arquitetura-contrato-api.md).
+
+## 📁 Estrutura do repositório
 
 ```text
 Dashboard-Preditivo-de-Desmatamento/
