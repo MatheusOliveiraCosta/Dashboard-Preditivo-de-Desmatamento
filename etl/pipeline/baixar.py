@@ -3,6 +3,7 @@
 * INPE (TerraBrasilis): os mesmos arquivos JSON que alimentam o painel oficial do PRODES.
 * INMET: um ZIP por ano civil com as estações automáticas.
 """
+import http.client
 import json
 import shutil
 import time
@@ -49,6 +50,40 @@ def _abrir(url, tentativas=4, espera=5):
 def _json(url):
     with _abrir(url) as r:
         return json.load(r)
+
+
+def baixar_arquivo(url, destino: Path, tentativas=10, espera=10):
+    """Baixa um arquivo grande retomando de onde parou (o INMET corta a conexão no meio)."""
+    destino.unlink(missing_ok=True)
+    total = None
+    for n in range(1, tentativas + 1):
+        feito = destino.stat().st_size if destino.exists() else 0
+        cabecalhos = {"User-Agent": "EcoMonitor/1.0"}
+        if feito:
+            cabecalhos["Range"] = f"bytes={feito}-"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=cabecalhos), timeout=60) as r:
+                retomou = r.status == 206
+                tamanho = r.headers.get("Content-Length")
+                if tamanho:
+                    total = int(tamanho) + (feito if retomou else 0)
+                with open(destino, "ab" if retomou else "wb") as f:
+                    shutil.copyfileobj(r, f)
+        except urllib.error.HTTPError as e:
+            if e.code == 416:  # o pedaço salvo não serve mais: recomeça
+                destino.unlink(missing_ok=True)
+            elif e.code < 500:
+                raise
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
+            print(f"    conexão caiu ({e}); tentativa {n} de {tentativas}")
+        # confere o tamanho: uma conexão cortada pode terminar sem dar erro
+        if destino.exists() and total is not None and destino.stat().st_size == total:
+            if zipfile.is_zipfile(destino):
+                return
+            destino.unlink()
+        if n < tentativas:
+            time.sleep(espera)
+    raise DadosInvalidos(f"{url.rsplit('/', 1)[-1]} não baixou inteiro depois de {tentativas} tentativas")
 
 
 # ------------------------------------------------------------------ INPE
@@ -161,9 +196,5 @@ def baixar_inmet(anos_prodes, destino: Path):
     """O ano PRODES N precisa dos ZIPs de N-1 (agosto a dezembro) e N (janeiro a julho)."""
     destino.mkdir(parents=True, exist_ok=True)
     for ano in sorted({a for n in anos_prodes for a in (n - 1, n)}):
-        arquivo = destino / f"{ano}.zip"
-        print(f"  [INMET] baixando {ano}...")
-        with _abrir(f"{INMET}/{ano}.zip") as r, open(arquivo, "wb") as f:
-            shutil.copyfileobj(r, f)
-        if not zipfile.is_zipfile(arquivo):
-            raise DadosInvalidos(f"INMET: o arquivo de {ano} veio corrompido.")
+        print(f"  [INMET] baixando {ano}...", flush=True)
+        baixar_arquivo(f"{INMET}/{ano}.zip", destino / f"{ano}.zip")

@@ -1,6 +1,10 @@
 """Download, conferência e arquivos prontos do site (sem acessar a internet)."""
+import http.server
+import io
 import json
+import threading
 import urllib.error
+import zipfile
 from datetime import date
 
 import pytest
@@ -161,3 +165,49 @@ def test_arquivos_do_site_iguais_a_api(cliente, tmp_path):  # noqa: F811
     assert rr not in resumo["com_dados"] and pa in resumo["com_dados"]
     assert resumo["ano_desmatamento"] == 2023 and resumo["publicado_inpe"] == "2026-10-16"
     assert resumo["mapa"]["estados"]["PA"] == arquivo(pa)["overview"]["kpis"][0]["area_desmatada_km2"]
+
+
+class _ServidorQueCai(http.server.BaseHTTPRequestHandler):
+    """Manda só um pedaço por conexão, como o portal do INMET em dias ruins."""
+    conteudo = b""
+    pedaco = 4000
+    aceita_retomar = True
+    pedidos: list = []
+
+    def do_GET(self):
+        faixa = self.headers.get("Range") if self.aceita_retomar else None
+        inicio = int(faixa.split("=")[1].rstrip("-")) if faixa else 0
+        self.pedidos.append(inicio)
+        self.send_response(206 if faixa else 200)
+        self.send_header("Content-Length", str(len(self.conteudo) - inicio))
+        self.end_headers()
+        self.wfile.write(self.conteudo[inicio:inicio + self.pedaco])
+
+    def log_message(self, *_):
+        pass
+
+
+@pytest.fixture
+def servidor():
+    memoria = io.BytesIO()
+    with zipfile.ZipFile(memoria, "w") as z:
+        z.writestr("a.csv", "x" * 10000)
+    _ServidorQueCai.conteudo = memoria.getvalue()
+    _ServidorQueCai.pedidos = []
+    _ServidorQueCai.aceita_retomar = True
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _ServidorQueCai)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_port}/2026.zip"
+    s.shutdown()
+
+
+def test_download_cortado_continua_de_onde_parou(servidor, tmp_path):
+    baixar.baixar_arquivo(servidor, tmp_path / "a.zip", espera=0)
+    assert (tmp_path / "a.zip").read_bytes() == _ServidorQueCai.conteudo
+    assert _ServidorQueCai.pedidos == [0, 4000, 8000]
+
+
+def test_download_que_nunca_termina_da_erro(servidor, tmp_path):
+    _ServidorQueCai.aceita_retomar = False
+    with pytest.raises(baixar.DadosInvalidos, match="não baixou inteiro"):
+        baixar.baixar_arquivo(servidor, tmp_path / "a.zip", tentativas=3, espera=0)
