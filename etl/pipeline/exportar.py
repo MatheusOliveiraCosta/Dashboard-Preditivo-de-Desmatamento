@@ -19,6 +19,8 @@ from app.routers.localidades import listar_localidades
 from app.routers.overview import overview
 from app.routers.projection import projection
 
+from .common import normalizar
+
 
 def _json(modelo):
     dados = modelo.model_dump(mode="json")
@@ -63,7 +65,10 @@ def _gravar(caminho: Path, dados):
 
 
 def exportar(destino: Path, publicado_inpe=None, agora=None):
-    localidades = [dict(l) for l in listar_localidades()]
+    # ordem fixa: a do banco muda conforme a configuração de idioma do servidor
+    tipos = ["PAIS", "ESTADO", "BIOMA"]
+    localidades = sorted((dict(l) for l in listar_localidades()),
+                         key=lambda l: (tipos.index(l["tipo"]), normalizar(l["nome"])))
     conteudo = {l["id"]: _localidade(l) for l in localidades}
     brasil = next(l for l in localidades if l["tipo"] == "PAIS")
     if conteudo[brasil["id"]] is None:
